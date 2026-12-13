@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../PageHead.astro';
 import { SITE } from '../../config/site';
+import { getBrandLogo } from '../../lib/logos';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -9,22 +10,6 @@ import { marcas, categorias } from '../../data/marcas';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/marcas/*.{png,jpg,jpeg,svg,webp}', { eager: true });
-
-const normalizeBrandName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-const getBrandLogo = (brandName: string): ImageMetadata | null => {
-  const normalizedMatch = normalizeBrandName(brandName);
-  for (const path in logos) {
-    const filename = path.split('/').pop()?.split('.')[0] || '';
-    if (normalizeBrandName(filename) === normalizedMatch) {
-      return logos[path].default;
-    }
-  }
-  return null;
-};
-
 
 // Catálogo de categorías de Soldexel
 const soldexelCategorias = [
@@ -65,17 +50,14 @@ const spartanClientes = [
   {
     titleKey: 'brands.spartan.client.bancos.title',
     descKey: 'brands.spartan.client.bancos',
-    icon: 'M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z',
   },
   {
     titleKey: 'brands.spartan.client.hoteles.title',
     descKey: 'brands.spartan.client.hoteles',
-    icon: 'M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z',
   },
   {
     titleKey: 'brands.spartan.client.constructoras.title',
     descKey: 'brands.spartan.client.constructoras',
-    icon: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25',
   },
 ] as const;
 
@@ -93,336 +75,153 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
 
     <PageHead title={t('brands.title')} lead={t('brands.subtitle')} />
 
-    <!-- Introducción -->
-    <section class="section-tight px-6 bg-zaga-surface border-b border-zaga-line">
-      <div class="max-w-4xl mx-auto animate-on-scroll">
-        <p class="text-xl lg:text-2xl text-zaga-navy leading-relaxed mb-5 font-semibold">
-          {t('brands.intro.p1')}
-        </p>
-        <p class="text-lg text-zaga-ink-muted leading-relaxed mb-7">
-          {t('brands.intro.p2')}
-        </p>
-        <p class="text-lg font-semibold text-zaga-blue">
-          {t('brands.intro.p3')}
-        </p>
+    <!-- Distribución vs representación: la diferencia que importa antes de pedir. -->
+    <section class="mx-auto max-w-7xl px-5 py-16 lg:py-20 w-full">
+      <p class="text-2xl lg:text-3xl font-semibold text-zaga-navy leading-snug max-w-[30em]">{t('brands.intro.p1')}</p>
+      <dl class="modos">
+        <div>
+          <dt class="display text-2xl text-zaga-navy">{t('brands.dist.title')}</dt>
+          <dd class="dato text-[0.8125rem] uppercase text-zaga-copper-deep">{t('brands.dist.badge')}</dd>
+          <dd class="text-zaga-ink-muted leading-relaxed">{t('brands.dist.subtitle')}</dd>
+        </div>
+        <div>
+          <dt class="display text-2xl text-zaga-navy">{t('brands.rep.title')}</dt>
+          <dd class="dato text-[0.8125rem] uppercase text-zaga-copper-deep">{t('brands.rep.badge')}</dd>
+          <dd class="text-zaga-ink-muted leading-relaxed">{t('brands.rep.subtitle')}</dd>
+        </div>
+      </dl>
+      <p class="text-lg mt-8">
+        <a href={`${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}`} target="_blank" rel="noopener" class="font-semibold text-zaga-blue hover:text-zaga-navy">{t('brands.intro.p3')} →</a>
+      </p>
+    </section>
+
+    <!-- ===== DISTRIBUCIONES OFICIALES (orden y nombres fijados por el cliente) ===== -->
+    <section class="bg-white border-y border-zaga-line">
+      <div class="mx-auto max-w-7xl px-5 py-16 lg:py-24">
+        <h2 class="display text-4xl lg:text-6xl text-zaga-navy mb-4">{t('brands.dist.title')}</h2>
+        <p class="dato text-[0.8125rem] uppercase text-zaga-copper-deep mb-10">{t('brands.dist.badge')}</p>
+
+        <article class="fila">
+          <a href="https://soldexel.com/" target="_blank" rel="noopener" class="logo-tile" aria-label="Soldexel">
+            {soldexelLogo && <Image src={soldexelLogo} width={400} alt="Soldexel" />}
+          </a>
+          <div class="flex flex-col gap-4 min-w-0">
+            <h3 class="display text-3xl text-zaga-navy">Soldexel</h3>
+            <p class="text-lg text-zaga-ink-muted leading-relaxed max-w-[40em]">{t('brands.soldexel.desc')}</p>
+            <ul class="soldexel-cats">
+              {soldexelCategorias.map((cat) => {
+                const img = getCategoriaImage(cat.imgKey);
+                return (
+                  <li>
+                    <a href={cat.url} target="_blank" rel="noopener" class="soldexel-cat">
+                      {img && <Image src={img} width={160} alt="" class="soldexel-img" loading="lazy" />}
+                      <span>{cat.titulo}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            <a href="https://soldexel.com/" target="_blank" rel="noopener" class="font-semibold text-zaga-blue hover:text-zaga-navy self-start py-2">soldexel.com ↗</a>
+          </div>
+        </article>
+
+        <article class="fila">
+          <div class="logo-tile">{philcoLogo && <Image src={philcoLogo} width={400} alt="PHILCO Iluminación" />}</div>
+          <div class="flex flex-col gap-3 min-w-0">
+            <h3 class="display text-3xl text-zaga-navy">PHILCO Iluminación</h3>
+            <p class="text-lg text-zaga-ink-muted leading-relaxed max-w-[40em]">{t('brands.philco.desc')}</p>
+          </div>
+        </article>
+
+        <article class="fila">
+          <a href="https://dimaslighting.com/" target="_blank" rel="noopener" class="logo-tile" aria-label="Dimas Lighting">
+            {dimasLogo && <Image src={dimasLogo} width={400} alt="Dimas Lighting" />}
+          </a>
+          <div class="flex flex-col gap-3 min-w-0">
+            <h3 class="display text-3xl text-zaga-navy">Dimas Lighting</h3>
+            <p class="text-lg text-zaga-ink-muted leading-relaxed max-w-[40em]">{t('brands.dimas.desc')}</p>
+            <a href="https://dimaslighting.com/" target="_blank" rel="noopener" class="font-semibold text-zaga-blue hover:text-zaga-navy self-start py-2">dimaslighting.com ↗</a>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ===== DISTRIBUCIONES OFICIALES ===== -->
-    <section class="section px-6 bg-white relative">
-      <div class="max-w-7xl mx-auto">
+    <!-- ===== REPRESENTACIONES OFICIALES (orden y nombres fijados por el cliente) ===== -->
+    <section class="mx-auto max-w-7xl px-5 py-16 lg:py-24 w-full">
+      <h2 class="display text-4xl lg:text-6xl text-zaga-navy mb-4">{t('brands.rep.title')}</h2>
+      <p class="dato text-[0.8125rem] uppercase text-zaga-copper-deep mb-10">{t('brands.rep.badge')}</p>
 
-        <div class="mb-12 animate-on-scroll">
-          <span class="dato block text-[0.8125rem] uppercase text-zaga-copper-deep mb-4">
-            {t('brands.dist.badge')}
-          </span>
-          <h2 class="display-title text-4xl lg:text-6xl text-zaga-navy">{t('brands.dist.title')}</h2>
-          <p class="mt-7 text-lg text-zaga-ink-muted max-w-2xl">{t('brands.dist.subtitle')}</p>
-        </div>
-
-        <!-- Soldexel — Tarjeta Principal -->
-        <div class="card overflow-hidden mb-6 animate-on-scroll relative">
-          <span class="absolute inset-x-0 top-0 h-1 bg-zaga-blue z-10" aria-hidden="true"></span>
-          <div class="grid grid-cols-1 lg:grid-cols-5 gap-0">
-
-            <!-- Panel de Logo -->
-            <div class="lg:col-span-2 bg-zaga-surface flex items-center justify-center p-10 border-b lg:border-b-0 lg:border-r border-zaga-line">
-              <a href="https://soldexel.com/" target="_blank" rel="noopener noreferrer" class="block w-full max-w-[300px] mx-auto group">
-                {soldexelLogo ? (
-                  <Image src={soldexelLogo} width={400} alt="Soldexel Logo" class="w-full h-auto object-contain transition-transform duration-300 group-hover:scale-105" />
-                ) : (
-                  <div class="flex items-center justify-center bg-white rounded-card p-8 border border-zaga-line text-2xl font-bold text-zaga-navy tracking-widest group-hover:border-zaga-blue transition-colors">
-                    SOLDEXEL
-                  </div>
-                )}
-              </a>
-            </div>
-
-            <!-- Panel de Contenido -->
-            <div class="lg:col-span-3 p-8 lg:p-10 flex flex-col justify-between">
-              <div>
-                <h3 class="text-2xl font-bold text-zaga-navy mb-3">Soldexel</h3>
-                <p class="text-zaga-ink-muted text-lg leading-relaxed mb-8">{t('brands.soldexel.desc')}</p>
-
-                <!-- Catálogo de Categorías Soldexel — Cuadrícula Circular -->
-                <div class="grid grid-cols-3 gap-x-4 gap-y-6 mt-2">
-                  {soldexelCategorias.map((cat) => {
-                    const img = getCategoriaImage(cat.imgKey);
-                    return (
-                      <a
-                        href={cat.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="group flex flex-col items-center gap-2 text-center"
-                      >
-                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-[3px] border-zaga-line group-hover:border-zaga-blue group-hover:scale-105 transition-all duration-300 flex-shrink-0">
-                          {img ? (
-                            <Image src={img} width={320} alt={cat.titulo} class="w-full h-full object-cover" />
-                          ) : (
-                            <div class="w-full h-full icon-chip flex items-center justify-center">
-                              <span class="text-[9px] font-bold text-center px-1 leading-tight">{cat.titulo}</span>
-                            </div>
-                          )}
-                        </div>
-                        <span class="text-[11px] font-semibold text-zaga-ink-muted group-hover:text-zaga-blue transition-colors leading-tight">{cat.titulo}</span>
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Philco + Dimas Lighting -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-          <!-- Philco Iluminación -->
-          <div class="card card-hover-raise p-8 lg:p-9 animate-on-scroll flex flex-col relative overflow-hidden">
-            <span class="absolute inset-x-0 top-0 h-1 bg-zaga-cyan" aria-hidden="true"></span>
-            <div class="aspect-video bg-zaga-surface rounded-ui flex items-center justify-center p-6 mb-6 border border-zaga-line">
-              {philcoLogo ? (
-                <Image src={philcoLogo} width={400} alt="PHILCO Iluminación Logo" class="w-full h-full object-contain" />
-              ) : (
-                <span class="font-bold text-2xl text-zaga-ink-faint tracking-widest">PHILCO</span>
-              )}
-            </div>
-            <h3 class="text-xl font-bold text-zaga-navy mb-2">PHILCO Iluminación</h3>
-            <p class="text-zaga-ink-muted leading-relaxed">{t('brands.philco.desc')}</p>
-          </div>
-
-          <!-- Dimas Lighting -->
-          <div class="card card-hover-raise p-8 lg:p-9 animate-on-scroll flex flex-col relative overflow-hidden" style="transition-delay: 100ms;">
-            <span class="absolute inset-x-0 top-0 h-1 bg-zaga-cyan" aria-hidden="true"></span>
-            <div class="aspect-video bg-zaga-surface rounded-ui flex items-center justify-center p-6 mb-6 border border-zaga-line">
-              {dimasLogo ? (
-                <Image src={dimasLogo} width={400} alt="Dimas Lighting Logo" class="w-full h-full object-contain" />
-              ) : (
-                <span class="font-bold text-2xl text-zaga-ink-faint tracking-widest">DIMAS LIGHTING</span>
-              )}
-            </div>
-            <h3 class="text-xl font-bold text-zaga-navy mb-2">Dimas Lighting</h3>
-            <p class="text-zaga-ink-muted leading-relaxed">{t('brands.dimas.desc')}</p>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== REPRESENTACIONES OFICIALES ===== -->
-    <section class="section px-6 bg-zaga-surface relative">
-      <div class="max-w-7xl mx-auto">
-
-        <div class="mb-12 animate-on-scroll">
-          <span class="dato block text-[0.8125rem] uppercase text-zaga-copper-deep mb-4">
-            {t('brands.rep.badge')}
-          </span>
-          <h2 class="display-title text-4xl lg:text-6xl text-zaga-navy">{t('brands.rep.title')}</h2>
-          <p class="mt-7 text-lg text-zaga-ink-muted max-w-2xl">{t('brands.rep.subtitle')}</p>
-        </div>
-
-        <!-- ---- Fábrica 1: Cable Antirrobo ---- -->
-        <div class="card overflow-hidden mb-6 animate-on-scroll">
-
-          <!-- Header de Fábrica -->
-          <div class="bg-zaga-navy px-8 py-5 flex items-center gap-5">
-            <div class="w-10 h-10 bg-zaga-blue rounded-full flex items-center justify-center flex-shrink-0 font-bold text-white text-lg">1</div>
+      <!-- Fábrica 1: cable antirrobo -->
+      <article class="fabrica">
+        <header class="fabrica-head">
+          <span class="dato text-sm text-zaga-blue">{t('brands.factory.label')} 01</span>
+          <h3 class="display text-3xl lg:text-4xl text-zaga-navy">{t('brands.cableantirobo.section')}</h3>
+        </header>
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+          <div class="flex flex-col gap-6 min-w-0">
             <div>
-              <span class="text-white/50 text-xs uppercase tracking-widest">{t('brands.factory.label')}</span>
-              <h3 class="text-white text-xl font-bold">{t('brands.cableantirobo.section')}</h3>
-            </div>
-          </div>
-
-          <div class="p-8 lg:p-10">
-
-            <!--
-              Concepto CCS. El rojo de alerta se cambia por la paleta de la
-              casa: este bloque destaca el argumento de venta, no avisa de un
-              error, y en los presets fiusha el rojo chocaba de frente.
-            -->
-            <div class="bg-zaga-surface border-l-4 border-zaga-blue rounded-ui p-6 mb-9">
-              <p class="font-bold text-zaga-navy text-lg mb-2">{t('brands.cableantirobo.concept')}</p>
+              <p class="font-semibold text-zaga-navy text-lg mb-2">{t('brands.cableantirobo.concept')}</p>
               <p class="text-zaga-ink-muted leading-relaxed">{t('brands.cableantirobo.desc')}</p>
             </div>
-
-            <!-- El problema del robo de cobre -->
-            <div class="max-w-3xl mb-9">
-
-              <!-- Información CCS + Enlace -->
-              <div class="flex flex-col justify-center gap-6">
-                <div>
-                  <h4 class="text-xl font-bold text-zaga-navy mb-3">{t('brands.copper.theft.label')}</h4>
-                  <p class="text-zaga-ink-muted leading-relaxed">{t('brands.cableantirobo.copper.info')}</p>
-                </div>
-                <a
-                  href="https://cableantirobo.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="self-start inline-flex items-center gap-2 bg-zaga-navy text-white px-6 py-3 rounded-ui font-semibold hover:bg-zaga-blue transition-colors duration-200"
-                >
-                  cableantirobo.com
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                </a>
-              </div>
-            </div>
-
-            <!-- 3 Marcas: Copperclad, Alumoclad, Conduccasa -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-              <!-- Copperclad -->
-              <div class="card card-hover-raise overflow-hidden flex flex-col">
-                <a href="https://copperclad.com.mx/" target="_blank" rel="noopener noreferrer" class="block bg-zaga-surface p-6 flex items-center justify-center aspect-video border-b border-zaga-line hover:bg-white transition-colors">
-                  {copperclladLogo ? (
-                    <Image src={copperclladLogo} width={400} alt="Copperclad Logo" class="w-full h-full object-contain" />
-                  ) : (
-                    <span class="font-bold text-lg text-zaga-ink-faint tracking-wider text-center">COPPERCLAD</span>
-                  )}
-                </a>
-                <div class="p-5 flex flex-col flex-1 gap-4">
-                  <div>
-                    <h4 class="font-bold text-zaga-navy mb-1">Copperclad</h4>
-                    <p class="text-sm text-zaga-ink-muted leading-relaxed">{t('brands.copperclad.desc')}</p>
-                  </div>
-                  <div class="mt-auto">
-                    <a href="/pdfs/copperclad.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-zaga-surface hover:bg-white text-zaga-blue border border-zaga-line hover:border-zaga-blue px-3 py-2 rounded-ui text-sm font-semibold transition-colors duration-200">
-                      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                      {t('brands.pdf.view')}
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Alumoclad -->
-              <div class="card card-hover-raise overflow-hidden flex flex-col">
-                <a href="https://alumoclad.com.mx/" target="_blank" rel="noopener noreferrer" class="block bg-zaga-surface p-6 flex items-center justify-center aspect-video border-b border-zaga-line hover:bg-white transition-colors">
-                  {alumocladLogo ? (
-                    <Image src={alumocladLogo} width={400} alt="Alumoclad Logo" class="w-full h-full object-contain" />
-                  ) : (
-                    <span class="font-bold text-lg text-zaga-ink-faint tracking-wider text-center">ALUMOCLAD</span>
-                  )}
-                </a>
-                <div class="p-5 flex flex-col flex-1 gap-4">
-                  <div>
-                    <h4 class="font-bold text-zaga-navy mb-1">Alumoclad</h4>
-                    <p class="text-sm text-zaga-ink-muted leading-relaxed">{t('brands.alumoclad.desc')}</p>
-                  </div>
-                  <div class="mt-auto">
-                    <a href="/pdfs/alumoclad.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-zaga-surface hover:bg-white text-zaga-blue border border-zaga-line hover:border-zaga-blue px-3 py-2 rounded-ui text-sm font-semibold transition-colors duration-200">
-                      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                      {t('brands.pdf.view')}
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Conduccasa -->
-              <div class="card card-hover-raise overflow-hidden flex flex-col">
-                <a href="https://conduccasa.com/" target="_blank" rel="noopener noreferrer" class="block bg-zaga-surface p-6 flex items-center justify-center aspect-video border-b border-zaga-line hover:bg-white transition-colors">
-                  {conduccasaLogo ? (
-                    <Image src={conduccasaLogo} width={400} alt="Conduccasa Logo" class="w-full h-full object-contain" />
-                  ) : (
-                    <span class="font-bold text-lg text-zaga-ink-faint tracking-wider text-center">CONDUCCASA</span>
-                  )}
-                </a>
-                <div class="p-5 flex flex-col flex-1 gap-4">
-                  <div>
-                    <h4 class="font-bold text-zaga-navy mb-1">Conduccasa</h4>
-                    <p class="text-sm text-zaga-ink-muted leading-relaxed">{t('brands.conduccasa.ccs.desc')}</p>
-                  </div>
-                  <div class="mt-auto">
-                    <a href="/pdfs/conduccasa.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-zaga-surface hover:bg-white text-zaga-blue border border-zaga-line hover:border-zaga-blue px-3 py-2 rounded-ui text-sm font-semibold transition-colors duration-200">
-                      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                      {t('brands.pdf.view')}
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        <!-- ---- Fábrica 2: Spartan Smart Box ---- -->
-        <div class="card overflow-hidden animate-on-scroll">
-
-          <!-- Header de Fábrica -->
-          <div class="bg-zaga-navy px-8 py-5 flex items-center gap-5">
-            <div class="w-10 h-10 bg-zaga-cyan rounded-full flex items-center justify-center flex-shrink-0 font-bold text-zaga-navy text-lg">2</div>
             <div>
-              <span class="text-white/50 text-xs uppercase tracking-widest">{t('brands.factory.label')}</span>
-              <h3 class="text-white text-xl font-bold">{t('brands.spartan.title')}</h3>
+              <p class="font-semibold text-zaga-navy text-lg mb-2">{t('brands.copper.theft.label')}</p>
+              <p class="text-zaga-ink-muted leading-relaxed">{t('brands.cableantirobo.copper.info')}</p>
             </div>
+            <a href="https://cableantirobo.com/" target="_blank" rel="noopener" class="btn-line text-zaga-navy self-start">cableantirobo.com ↗</a>
           </div>
-
-          <div class="p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-5 gap-9 items-start">
-
-            <!-- Logo -->
-            <div class="lg:col-span-2 flex items-center justify-center">
-              <div class="bg-zaga-surface rounded-card p-10 border border-zaga-line w-full max-w-sm flex items-center justify-center aspect-video">
-                {spartanLogo ? (
-                  <Image src={spartanLogo} width={400} alt="Spartan Smart Box Logo" class="w-full h-full object-contain" />
-                ) : (
-                  <span class="font-bold text-xl text-zaga-ink-faint tracking-wider text-center leading-relaxed">SPARTAN<br/>SMART BOX</span>
-                )}
-              </div>
-            </div>
-
-            <!-- Contenido -->
-            <div class="lg:col-span-3 flex flex-col gap-6">
-
-              <!-- Slogan -->
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 text-zaga-blue flex-shrink-0">
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.749.749 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08z" clip-rule="evenodd"/></svg>
+          <ul class="flex flex-col">
+            {[
+              { name: 'Copperclad', logo: copperclladLogo, desc: t('brands.copperclad.desc'), pdf: '/pdfs/copperclad.pdf' },
+              { name: 'Alumoclad', logo: alumocladLogo, desc: t('brands.alumoclad.desc'), pdf: '/pdfs/alumoclad.pdf' },
+              { name: 'Conduccasa', logo: conduccasaLogo, desc: t('brands.conduccasa.ccs.desc'), pdf: '/pdfs/conduccasa.pdf' },
+            ].map((m) => (
+              <li class="sub-marca">
+                <div class="logo-tile logo-tile-sm">{m.logo && <Image src={m.logo} width={320} alt={m.name} />}</div>
+                <div class="flex flex-col gap-1.5 min-w-0">
+                  <h4 class="font-bold text-lg text-zaga-navy">{m.name}</h4>
+                  <p class="text-zaga-ink-muted leading-relaxed">{m.desc}</p>
+                  <a href={m.pdf} target="_blank" rel="noopener" class="dato text-sm text-zaga-blue hover:text-zaga-navy self-start py-2">{t('brands.pdf.view')} ↗</a>
                 </div>
-                <div>
-                  <span class="text-xs font-semibold text-zaga-ink-faint uppercase tracking-widest block mb-0.5">{t('brands.spartan.specialists')}</span>
-                  <h4 class="text-xl font-bold text-zaga-navy leading-tight">{t('brands.spartan.slogan')}</h4>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+
+      <!-- Fábrica 2: Spartan Smart Box -->
+      <article class="fabrica">
+        <header class="fabrica-head">
+          <span class="dato text-sm text-zaga-blue">{t('brands.factory.label')} 02</span>
+          <h3 class="display text-3xl lg:text-4xl text-zaga-navy">{t('brands.spartan.title')}</h3>
+        </header>
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+          <div class="flex flex-col gap-5 min-w-0">
+            <div class="logo-tile self-start">{spartanLogo && <Image src={spartanLogo} width={400} alt="Spartan Smart Box" />}</div>
+            <p class="font-semibold text-zaga-navy text-lg">{t('brands.spartan.slogan')}</p>
+            <p class="text-zaga-ink-muted leading-relaxed">{t('brands.spartan.main.desc')}</p>
+            <p class="dato text-sm text-zaga-ink-muted">{t('brands.spartan.coverage')}</p>
+          </div>
+          <div class="min-w-0">
+            <p class="dato text-[0.8125rem] uppercase text-zaga-ink-muted mb-2">{t('brands.spartan.clients.intro')}</p>
+            <dl class="flex flex-col">
+              {spartanClientes.map((c) => (
+                <div class="sub-marca block">
+                  <dt class="font-bold text-lg text-zaga-navy mb-1">{t(c.titleKey as any)}</dt>
+                  <dd class="text-zaga-ink-muted leading-relaxed m-0">{t(c.descKey as any)}</dd>
                 </div>
-              </div>
-
-              <!-- Descripción principal -->
-              <p class="text-zaga-ink-muted leading-relaxed">{t('brands.spartan.main.desc')}</p>
-
-              <!-- Clientes principales -->
-              <div>
-                <p class="text-xs font-semibold text-zaga-ink-faint uppercase tracking-widest mb-3">{t('brands.spartan.clients.intro')}</p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {spartanClientes.map((cliente) => (
-                    <div class="bg-zaga-surface border border-zaga-line rounded-ui p-4 flex flex-col gap-2">
-                      <div class="w-7 h-7 text-zaga-blue">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" d={cliente.icon} />
-                        </svg>
-                      </div>
-                      <h5 class="font-bold text-zaga-navy text-sm">{t(cliente.titleKey as any)}</h5>
-                      <p class="text-xs text-zaga-ink-muted leading-relaxed">{t(cliente.descKey as any)}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <!-- Cobertura Nacional -->
-              <div class="flex items-center gap-3 bg-zaga-navy/5 border border-zaga-navy/10 rounded-ui px-5 py-3">
-                <div class="w-5 h-5 text-zaga-cyan flex-shrink-0">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-                </div>
-                <p class="text-sm font-semibold text-zaga-navy">{t('brands.spartan.coverage')}</p>
-              </div>
-
-            </div>
+              ))}
+            </dl>
           </div>
         </div>
-
-      </div>
+      </article>
     </section>
 
     <!-- ===== CATÁLOGO GENERAL DE MARCAS ===== -->
     <section class="section px-6 bg-white relative">
       <div class="max-w-7xl mx-auto">
 
-        <div class="mb-10 animate-on-scroll">
-          <h2 class="display-title text-4xl lg:text-6xl text-zaga-navy">
+        <div class="mb-10">
+          <h2 class="display text-4xl lg:text-6xl text-zaga-navy">
             {t('brands.catalog')}
           </h2>
           <p class="mt-7 text-lg text-zaga-ink-muted max-w-2xl">{t('brands.catalog.intro')}</p>
@@ -431,7 +230,7 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
         <!-- Filtros por categoría (sticky al hacer scroll) -->
         <div
           id="marcas-filtros"
-          class="sticky top-16 z-30 -mx-6 px-6 py-4 mb-10 bg-white/90 backdrop-blur-md border-b border-zaga-line"
+          class="sticky top-[4.25rem] z-30 -mx-6 px-6 py-3 mb-10 bg-white border-b border-zaga-line"
         >
           <div class="marca-filtros-scroll" role="group" aria-label={t('brands.filter.label')}>
             <button
@@ -481,11 +280,11 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
                   {logo ? (
                     <Image src={logo} width={400} alt={`${marca.name} Logo`} class="marca-card-logo-img" />
                   ) : (
-                    <span class="font-bold text-zaga-ink-faint tracking-wider text-lg">{marca.name}</span>
+                    <span class="display text-2xl text-zaga-navy">{marca.name}</span>
                   )}
                 </div>
 
-                <h3 class="text-lg font-bold text-zaga-navy uppercase tracking-tight mb-2">
+                <h3 class="display text-xl text-zaga-navy mb-2">
                   {marca.name}
                 </h3>
 
@@ -493,14 +292,14 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
                   {marca.desc}
                 </p>
 
-                <div class="flex flex-wrap gap-1.5 mb-4">
+                <div class="flex flex-wrap gap-x-1.5 mb-4">
                   {marca.tags.map((tag) => (
                     <span class="marca-tag">{tag}</span>
                   ))}
                 </div>
 
                 {marca.url && (
-                  <span class="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-zaga-blue uppercase tracking-wider group-hover:gap-2.5 transition-all duration-300">
+                  <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-zaga-blue">
                     {t('brands.visit.site')}
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -528,6 +327,45 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
 </Layout>
 
 <style>
+  .modos { display: grid; gap: 1.5rem 3rem; margin-top: 2.5rem; border-top: 2px solid var(--zaga-navy); }
+  .modos > div { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1.5rem; }
+  @media (min-width: 768px) { .modos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .fila {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--zaga-line);
+  }
+  .fila:first-of-type { border-top: 2px solid var(--zaga-navy); }
+  @media (min-width: 1024px) { .fila { grid-template-columns: 18rem minmax(0, 1fr); } }
+
+  .logo-tile {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; max-width: 18rem; height: 8rem; padding: 1.25rem 1.5rem;
+    background: white; border: 1px solid var(--zaga-line); border-radius: var(--radius-card);
+  }
+  .logo-tile :global(img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  a.logo-tile:hover { border-color: var(--zaga-blue); }
+  .logo-tile-sm { max-width: 10rem; height: 5rem; padding: 0.75rem 1rem; }
+
+  .soldexel-cats { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
+  .soldexel-cat {
+    display: flex; align-items: center; gap: 0.75rem; height: 100%;
+    padding: 0.5rem; border: 1px solid var(--zaga-line); border-radius: var(--radius-ui);
+    font-size: 0.875rem; font-weight: 600; line-height: 1.2; color: var(--zaga-navy); text-decoration: none;
+  }
+  .soldexel-cat:hover { border-color: var(--zaga-blue); color: var(--zaga-blue); }
+  .soldexel-cat :global(.soldexel-img) { width: 3rem; height: 3rem; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+
+  .fabrica { padding: 2.5rem 0 3rem; border-top: 2px solid var(--zaga-navy); }
+  .fabrica + .fabrica { margin-top: 1.5rem; }
+  .fabrica-head { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+  .sub-marca { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem 0; border-top: 1px solid var(--zaga-line); align-items: start; }
+  .sub-marca:first-child { border-top: 0; padding-top: 0; }
+  .sub-marca.block { display: block; }
+  @media (max-width: 479px) { .sub-marca { grid-template-columns: minmax(0, 1fr); } }
+
   /*
    * ── Contenedor de filtros ──
    * En escritorio los 9 filtros caben centrados en dos renglones. En móvil,
@@ -567,10 +405,11 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    border-radius: 9999px;
+    min-height: 44px;
+    border-radius: var(--radius-ui);
     border: 1px solid var(--zaga-line);
     background: white;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--zaga-ink-muted);
     cursor: pointer;
@@ -590,17 +429,12 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
     outline-offset: 2px;
   }
   .marca-filtro-count {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    padding: 0.0625rem 0.375rem;
-    border-radius: 9999px;
-    background: var(--zaga-surface);
-    color: var(--zaga-ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--zaga-ink-muted);
   }
-  .marca-filtro.is-active .marca-filtro-count {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-  }
+  .marca-filtro.is-active .marca-filtro-count { color: var(--zaga-cyan); }
   /*
    * La palomita indica que el filtro es de selección múltiple. Ocupa su
    * espacio solo cuando la categoría está activa, así el chip crece en vez
@@ -645,40 +479,18 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
     background: white;
     border: 1px solid var(--zaga-line);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-raise);
     text-decoration: none;
     color: inherit;
     overflow: hidden;
-    transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
-  }
-  /* Acento superior que crece desde la izquierda al hacer hover */
-  .marca-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--zaga-navy), var(--zaga-cyan));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: border-color 0.2s;
   }
   a.marca-card:hover,
   a.marca-card:focus-visible {
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--zaga-blue) 28%, white);
+    border-color: var(--zaga-blue);
   }
   a.marca-card:focus-visible {
     outline: 2px solid var(--zaga-cyan);
     outline-offset: 2px;
-  }
-  a.marca-card:focus-visible::before {
-    transform: scaleX(1);
-  }
-  a.marca-card:hover::before {
-    transform: scaleX(1);
   }
   .marca-card-logo {
     display: flex;
@@ -710,16 +522,12 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
      Son píldoras, así que llevan radio completo en vez del 0.25rem suelto
      que era el séptimo radio distinto de la página. */
   .marca-tag {
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     text-transform: uppercase;
     color: var(--zaga-ink-muted);
-    background: var(--zaga-surface);
-    border: 1px solid var(--zaga-line);
-    border-radius: 9999px;
-    padding: 0.25rem 0.625rem;
   }
+  .marca-tag + .marca-tag::before { content: '· '; }
 
   /* ── Estado oculto al filtrar ── */
   .marca-card.is-hidden {
