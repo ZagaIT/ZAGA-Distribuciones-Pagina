@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageHead from '../PageHead.astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import { Image } from 'astro:assets';
 import almacenZaga from '../../assets/almacen.png';
@@ -7,116 +8,61 @@ import almacenZaga from '../../assets/almacen.png';
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-/*
- * Misión / Visión / Valores. Cada bloque lleva su propio icono; el acento
- * superior sale de la paleta activa en vez del gris fijo que traía el tercero.
- */
 const pilares = [
-  {
-    titleKey: 'about.mission.title',
-    textKey: 'about.mission.text',
-    accent: 'var(--zaga-blue)',
-    icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3',
-  },
-  {
-    titleKey: 'about.vision.title',
-    textKey: 'about.vision.text',
-    accent: 'var(--zaga-cyan)',
-    icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.5 12C3.7 7.9 7.5 5 12 5s8.3 2.9 9.5 7c-1.2 4.1-5 7-9.5 7s-8.3-2.9-9.5-7z',
-  },
-  {
-    titleKey: 'about.values.title',
-    textKey: 'about.values.text',
-    accent: 'var(--zaga-navy)',
-    icon: 'M12 21l-1.5-1.3C5.4 15.1 2 12.1 2 8.5 2 5.9 4 4 6.5 4c1.5 0 2.9.7 3.5 1.8h.1C11.6 4.7 13 4 14.5 4 17 4 19 5.9 19 8.5c0 3.6-3.4 6.6-8.5 11.2L12 21z',
-  },
+  ['about.mission.title', 'about.mission.text'],
+  ['about.vision.title', 'about.vision.text'],
+  ['about.values.title', 'about.values.text'],
 ] as const;
-
 const listItems = ['about.list.one', 'about.list.two', 'about.list.three'] as const;
 ---
 
 <Layout lang={lang} title={t('seo.about.title')} description={t('seo.about.desc')}>
-  <div class="flex-grow flex flex-col">
+  <PageHead title={t('nav.about')} lead={t('about.experience.desc')} />
 
-    <!-- Encabezado -->
-    <section class="pt-16 pb-10 lg:pt-20 lg:pb-12 px-6 bg-white">
-      <div class="max-w-6xl mx-auto animate-on-scroll">
-        <h1 class="display-title rule-accent text-4xl lg:text-5xl font-bold text-zaga-navy tracking-tight">
-          {t('nav.about')}
-        </h1>
-      </div>
-    </section>
+  <section class="mx-auto max-w-7xl px-5 py-16 lg:py-24 w-full grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 items-start">
+    <figure class="m-0">
+      <Image
+        src={almacenZaga}
+        alt={t('about.facility.caption')}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 680px, 100vw"
+        class="w-full aspect-[4/3] object-cover rounded-card"
+      />
+      <figcaption class="dato text-[0.8125rem] uppercase text-zaga-ink-muted mt-3">{t('about.facility.caption')}</figcaption>
+    </figure>
 
-    <!-- Misión, Visión, Valores -->
-    <section class="pb-16 lg:pb-20 pt-10 lg:pt-12 px-6 bg-zaga-surface">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {pilares.map((p, i) => (
-          <article
-            class="card card-hover-raise p-8 lg:p-9 relative overflow-hidden animate-on-scroll"
-            style={`transition-delay: ${i * 100}ms`}
-          >
-            <!-- Acento superior: sale de la paleta, no de un gris fijo -->
-            <span
-              class="absolute inset-x-0 top-0 h-1"
-              style={`background:${p.accent}`}
-              aria-hidden="true"
-            ></span>
-
-            <div class="w-12 h-12 rounded-ui icon-chip flex items-center justify-center mb-6">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d={p.icon}></path>
-              </svg>
-            </div>
-
-            <h2 class="text-2xl font-bold text-zaga-navy mb-4">{t(p.titleKey)}</h2>
-            <!-- Sin text-justify: en móvil abría ríos entre palabras -->
-            <p class="text-zaga-ink-muted leading-relaxed">{t(p.textKey)}</p>
-          </article>
+    <div class="flex flex-col gap-6 min-w-0">
+      <h2 class="display text-4xl lg:text-5xl text-zaga-navy">{t('about.experience.title')}</h2>
+      <ol class="border-t-2 border-zaga-navy">
+        {listItems.map((key, i) => (
+          <li class="flex gap-5 py-5 border-b border-zaga-line">
+            <span class="dato text-sm text-zaga-blue pt-1">{String(i + 1).padStart(2, '0')}</span>
+            <span class="text-xl font-semibold text-zaga-navy leading-snug">{t(key)}</span>
+          </li>
         ))}
-      </div>
-    </section>
+      </ol>
+    </div>
+  </section>
 
-    <!-- Experiencia + imagen del almacén -->
-    <section class="section px-6 bg-white">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-
-        <div class="animate-on-scroll">
-          <h2 class="display-title rule-accent text-3xl lg:text-4xl font-bold text-zaga-navy tracking-tight">
-            {t('about.experience.title')}
-          </h2>
-          <p class="text-lg text-zaga-ink-muted leading-relaxed mt-7">
-            {t('about.experience.desc')}
-          </p>
-
-          <ul class="space-y-5 mt-9">
-            {listItems.map((key) => (
-              <li class="flex items-start gap-4">
-                <span class="flex-shrink-0 w-7 h-7 rounded-full icon-chip flex items-center justify-center mt-0.5">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                  </svg>
-                </span>
-                <span class="text-zaga-navy text-lg font-medium">{t(key)}</span>
-              </li>
-            ))}
-          </ul>
+  <section class="bg-white border-y border-zaga-line">
+    <dl class="mx-auto max-w-7xl px-5 py-16 lg:py-20">
+      {pilares.map(([title, text]) => (
+        <div class="pilar">
+          <dt class="display text-3xl lg:text-4xl text-zaga-navy">{t(title)}</dt>
+          <dd class="text-lg leading-relaxed text-zaga-ink-muted max-w-[42em] m-0">{t(text)}</dd>
         </div>
-
-        <div class="animate-on-scroll" style="transition-delay: 150ms;">
-          <figure class="rounded-card overflow-hidden shadow-raise border border-zaga-line group relative">
-            <Image
-              alt={t('about.facility.caption')}
-              class="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-700"
-              src={almacenZaga}
-            />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zaga-navy/85 to-transparent text-white text-sm font-medium px-5 pt-10 pb-4">
-              {t('about.facility.caption')}
-            </figcaption>
-          </figure>
-        </div>
-
-      </div>
-    </section>
-
-  </div>
+      ))}
+    </dl>
+  </section>
 </Layout>
+
+<style>
+  .pilar {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--zaga-line);
+  }
+  .pilar:last-child { border-bottom: 1px solid var(--zaga-line); }
+  @media (min-width: 1024px) { .pilar { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); align-items: baseline; } }
+</style>

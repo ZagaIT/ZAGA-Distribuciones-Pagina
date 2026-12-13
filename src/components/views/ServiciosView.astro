@@ -1,132 +1,111 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageHead from '../PageHead.astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import { Image } from 'astro:assets';
+import { marcas, type CategoriaId } from '../../data/marcas';
+import { getBrandLogo } from '../../lib/logos';
+import { SITE } from '../../config/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-
-/*
- * Un icono por categoría. Antes las siete tarjetas repetían el mismo rayo,
- * así que el icono no aportaba información: sólo decoraba. Cada trazo de
- * abajo describe lo que la categoría realmente vende.
- *
- * `linkCat` apunta al filtro equivalente del catálogo de marcas cuando existe
- * (la página de Marcas lee las categorías del hash: /marcas/#control).
- */
-const serviceCategories = [
-  {
-    key: 'cat1',
-    // Suministro e instalación: caja/paquete con flecha de entrega
-    icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
-    linkCat: null,
-  },
-  {
-    key: 'cat2',
-    // Conductores: cable trenzado saliendo de su cubierta
-    icon: 'M3 7c3 0 3 10 6 10s3-10 6-10 3 10 6 10M3 12h4M17 12h4',
-    linkCat: 'conductores',
-  },
-  {
-    key: 'cat3',
-    // Tubería conduit: tramo de tubo visto de lado, con sus bridas
-    icon: 'M2 9h20v6H2zM7 9v6M17 9v6M5 7v10M19 7v10',
-    linkCat: 'tuberia',
-  },
-  {
-    key: 'cat4',
-    // Control y distribución: tablero con interruptores
-    icon: 'M4 4h16v16H4zM9 8v3M15 8v3M9 14h.01M15 14h.01M9 17h6',
-    linkCat: 'control',
-  },
-  {
-    key: 'cat5',
-    // Iluminación: lámpara / bombilla
-    icon: 'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.6.6 1 1.3 1 2.1V16h6v-.4c0-.8.4-1.5 1-2.1A6 6 0 0012 3z',
-    linkCat: 'iluminacion',
-  },
-  {
-    key: 'cat6',
-    // Protección: escudo con descarga
-    icon: 'M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6l8-3zM12.5 8l-2.5 4h2l-.5 3.5 3-4.5h-2z',
-    linkCat: 'proteccion',
-  },
-  {
-    key: 'cat7',
-    // Ferretería y acabados: llave inglesa
-    icon: 'M14.7 6.3a4 4 0 105.1 5.1l-2.6-2.6 1.4-1.4-2.5-2.5-1.4 1.4zM13.3 9.1L4.6 17.8a2 2 0 102.8 2.8l8.7-8.7',
-    linkCat: 'ferreteria',
-  },
-] as const;
-
 const basePath = lang === 'en' ? '/en' : '';
+
+// Cada línea con su ancla (/servicios/#control) y las categorías del catálogo que la surten.
+const lineas: { key: string; id: string; cats: CategoriaId[] }[] = [
+  { key: 'cat2', id: 'conductores', cats: ['conductores'] },
+  { key: 'cat3', id: 'tuberia', cats: ['tuberia'] },
+  { key: 'cat4', id: 'control', cats: ['control'] },
+  { key: 'cat5', id: 'iluminacion', cats: ['iluminacion'] },
+  { key: 'cat6', id: 'proteccion', cats: ['proteccion'] },
+  { key: 'cat7', id: 'ferreteria', cats: ['ferreteria', 'construccion'] },
+];
+
+const secciones = lineas.map((l, i) => {
+  const title = t(`services.${l.key}.title` as any);
+  const deLinea = marcas.filter((m) => l.cats.includes(m.categoria));
+  const conLogo = deLinea
+    .map((m) => ({ name: m.name, logo: getBrandLogo(m.name) }))
+    .sort((a, b) => Number(!!b.logo) - Number(!!a.logo))
+    .slice(0, 6);
+  return {
+    ...l,
+    num: String(i + 1).padStart(2, '0'),
+    title,
+    desc: t(`services.${l.key}.desc` as any),
+    logos: conLogo,
+    total: deLinea.length,
+    marcasHref: `${basePath}/marcas/#${l.cats.join(',')}`,
+    waHref: `${SITE.whatsapp}?text=${encodeURIComponent(`${t('services.quote.msg')} ${title}`)}`,
+  };
+});
 ---
 
 <Layout lang={lang} title={t('seo.services.title')} description={t('seo.services.desc')}>
-  <div class="flex-grow flex flex-col">
+  <PageHead title={t('services.title')} lead={t('services.lead')}>
+    <nav aria-label={t('services.title')} class="flex flex-wrap gap-x-5 gap-y-1 pt-2">
+      {secciones.map((s) => (
+        <a href={`#${s.id}`} class="dato text-[0.8125rem] uppercase text-white/80 hover:text-white py-2 whitespace-nowrap">
+          <span class="text-zaga-cyan">{s.num}</span> {s.title}
+        </a>
+      ))}
+    </nav>
+  </PageHead>
 
-    <!-- Encabezado -->
-    <section class="bg-zaga-navy pt-28 pb-20 lg:pt-32 lg:pb-24 px-6 relative overflow-hidden">
-      <div class="absolute inset-0 z-0 opacity-[0.05]" style="background-image: radial-gradient(var(--color-zaga-cyan) 2px, transparent 2px); background-size: 30px 30px;"></div>
-      <div class="absolute top-0 right-0 w-96 h-96 bg-zaga-blue rounded-full filter blur-[150px] opacity-20 pointer-events-none"></div>
-
-      <div class="relative z-10 max-w-5xl mx-auto animate-on-scroll">
-        <h1 class="display-title rule-accent text-4xl lg:text-6xl font-bold text-white tracking-tight">
-          {t('services.title')}
-        </h1>
-        <p class="text-lg lg:text-xl text-blue-50/90 mt-7 max-w-2xl leading-relaxed">
-          {t('services.subtitle')}
-        </p>
-      </div>
-    </section>
-
-    <!--
-      Catálogo. El gesto aquí NO es el levantamiento de la home: la tarjeta se
-      queda en su sitio y se enciende (borde inferior de acento + superficie
-      teñida). Siete tarjetas saltando a la vez se sentía inquieto.
-    -->
-    <section class="section px-6 bg-zaga-surface flex-grow">
-      <div class="max-w-7xl mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-          {serviceCategories.map((cat, index) => {
-            const Tag = cat.linkCat ? 'a' : 'div';
-            const attrs = cat.linkCat
-              ? { href: `${basePath}/marcas/#${cat.linkCat}` }
-              : {};
-            return (
-              <Tag
-                {...attrs}
-                class="card card-hover-glow group animate-on-scroll p-8 lg:p-9 flex flex-col no-underline text-inherit"
-                style={`transition-delay: ${index * 70}ms`}
-              >
-                <div class="w-16 h-16 rounded-card icon-chip flex items-center justify-center mb-6 group-hover:scale-105 transition-transform duration-300">
-                  <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d={cat.icon}></path>
-                  </svg>
-                </div>
-
-                <h2 class="card-title text-xl lg:text-2xl mb-3 leading-tight">
-                  {t(`services.${cat.key}.title` as any)}
-                </h2>
-                <p class="text-zaga-ink-muted leading-relaxed flex-grow">
-                  {t(`services.${cat.key}.desc` as any)}
-                </p>
-
-                {cat.linkCat && (
-                  <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-zaga-blue">
-                    {t('services.see.brands')}
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                    </svg>
-                  </span>
-                )}
-              </Tag>
-            );
-          })}
-
+  <div class="mx-auto max-w-7xl px-5 py-16 lg:py-24 w-full">
+    {secciones.map((s) => (
+      <section id={s.id} class="linea-svc" aria-labelledby={`${s.id}-t`}>
+        <p class="dato text-sm text-zaga-blue">{s.num}</p>
+        <div class="flex flex-col gap-4 min-w-0">
+          <h2 id={`${s.id}-t`} class="display text-4xl lg:text-5xl text-zaga-navy">{s.title}</h2>
+          <p class="text-lg leading-relaxed text-zaga-ink-muted max-w-[36em]">{s.desc}</p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href={s.waHref} target="_blank" rel="noopener" class="btn-copper">{t('services.quote')}</a>
+            <a href={s.marcasHref} class="btn-line text-zaga-navy">{s.total} {t('home.lines.brands')} →</a>
+          </div>
         </div>
-      </div>
-    </section>
-
+        <ul class="svc-logos" aria-label={`${t('nav.brands')}: ${s.title}`}>
+          {s.logos.map((m) => (
+            <li>
+              {m.logo
+                ? <Image src={m.logo} alt={m.name} width={240} class="svc-logo" loading="lazy" />
+                : <span class="svc-name">{m.name}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </div>
 </Layout>
+
+<style>
+  .linea-svc {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1.5rem 1.5rem;
+    padding: 3rem 0;
+    border-top: 1px solid var(--zaga-line);
+    scroll-margin-top: 6rem;
+  }
+  .linea-svc:first-child { border-top: 2px solid var(--zaga-navy); }
+  .svc-logos {
+    grid-column: 2;
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem;
+    align-content: start;
+  }
+  .svc-logos li {
+    display: flex; align-items: center; justify-content: center;
+    height: 4.5rem; padding: 0.75rem 1rem;
+    background: white; border: 1px solid var(--zaga-line); border-radius: var(--radius-ui);
+  }
+  .svc-name {
+    font-variation-settings: 'wdth' 75; font-weight: 800; text-transform: uppercase;
+    font-size: 1.05rem; line-height: 1.1; text-align: center; color: var(--zaga-navy);
+  }
+  .svc-logos :global(.svc-logo) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  @media (min-width: 1024px) {
+    .linea-svc { grid-template-columns: 3rem minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.5rem; }
+    .svc-logos { grid-column: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

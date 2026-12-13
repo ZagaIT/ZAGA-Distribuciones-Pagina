@@ -5,6 +5,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { marcas, categorias } from '../../data/marcas';
 import { SITE } from '../../config/site';
+import { getBrandLogo, norm } from '../../lib/logos';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -16,19 +17,6 @@ const n = String(marcas.length);
  * del catálogo con archivo de logo. Se excluyen las que marcas.ts documenta
  * como "logos por reemplazar" (son fotos de producto, no logotipos).
  */
-const logos = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/marcas/*.{png,jpg,jpeg,svg,webp}',
-  { eager: true }
-);
-const norm = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-const getBrandLogo = (brandName: string): ImageMetadata | null => {
-  const target = norm(brandName);
-  for (const path in logos) {
-    const filename = path.split('/').pop()?.split('.')[0] || '';
-    if (norm(filename) === target) return logos[path].default;
-  }
-  return null;
-};
 const destacadas = [
   'SIEMENS', 'ABB', '3M', 'SQUARE D', 'PHILIPS Lighting', 'TRUPER',
   'ALLEN-BRADLEY', 'LEVITON', 'OMRON', 'TERNIUM', 'CROUSE-HINDS BY EATON',
@@ -78,7 +66,7 @@ const waEmpty = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}
 <Layout lang={lang} title={t('seo.home.title')} description={t('seo.home.desc')}>
 
   <!-- Hero: qué es ZAGA a la izquierda; a la derecha, la hoja con la que se le pide material. -->
-  <section class="hero text-white">
+  <section class="blueprint text-white">
     <div class="relative mx-auto max-w-7xl px-5 pt-14 pb-16 lg:pt-20 lg:pb-24 grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 items-start">
       <div class="flex flex-col gap-7 min-w-0 lg:pt-6">
         <p class="dato text-[0.8125rem] tracking-[0.06em] uppercase text-zaga-cyan">{t('home.hero.kicker')}</p>
@@ -136,7 +124,7 @@ const waEmpty = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}
             <div class="logo-marquee-group" aria-hidden={copia === 1 ? 'true' : undefined}>
               {tiraLogos.map((m) => (
                 <div class="logo-marquee-item">
-                  <Image src={m.logo} alt={copia === 0 ? m.name : ''} class="logo-marquee-img" loading="lazy" />
+                  <Image src={m.logo} alt={copia === 0 ? m.name : ''} width={240} class="logo-marquee-img" loading="lazy" />
                 </div>
               ))}
             </div>
@@ -180,7 +168,7 @@ const waEmpty = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}
             {g.marcas.map((m) => (
               <li class="oficial-logo">
                 {m.logo
-                  ? <Image src={m.logo} alt={m.name} class="oficial-img" />
+                  ? <Image src={m.logo} alt={m.name} width={320} class="oficial-img" loading="lazy" />
                   : <span class="display text-2xl text-zaga-navy">{m.name}</span>}
               </li>
             ))}
@@ -195,15 +183,6 @@ const waEmpty = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}
 <script src="/js/requisicion.js" defer></script>
 
 <style>
-  .hero {
-    background-color: var(--zaga-navy);
-    /* Retícula de plano: el papel donde se dibujan las instalaciones. */
-    background-image:
-      linear-gradient(color-mix(in oklch, white 5%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklch, white 5%, transparent) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: -1px -1px;
-  }
   .hero-title { font-size: clamp(3.25rem, 9vw, 7.5rem); }
   .rep-line { border-top: 1px solid color-mix(in oklch, white 18%, transparent); padding-top: 1.25rem; }
 

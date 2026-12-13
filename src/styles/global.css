@@ -233,12 +233,8 @@ button:focus-visible {
    Títulos de tarjetas (Servicios)
    -------------------------------------------------------------------------- */
 .card-title {
-  color: var(--zaga-card-title);
-  font-weight: var(--zaga-card-title-weight);
-  letter-spacing: var(--zaga-card-title-spacing);
-  -webkit-text-stroke: 0.5px var(--zaga-card-stroke);
-  paint-order: stroke fill;
-  text-shadow: var(--zaga-card-glow);
+  color: var(--zaga-navy);
+  font-weight: 700;
 }
 
 /* Hover de las tarjetas de Servicios (el original cambiaba a zaga-blue) */
@@ -271,19 +267,6 @@ button:focus-visible {
    Regla de acento: línea corta bajo un título. Sustituye los <span> absolutos
    con left-1/4 right-1/4 que cada página repetía con medidas distintas.
    -------------------------------------------------------------------------- */
-.rule-accent::after {
-  content: '';
-  display: block;
-  width: 3.5rem;
-  height: 3px;
-  border-radius: 9999px;
-  background: var(--zaga-cyan);
-  margin-top: 1.25rem;
-}
-.rule-accent-center::after {
-  margin-left: auto;
-  margin-right: auto;
-}
 
 /* Animaciones de Scroll (Vanilla JS) */
 .animate-on-scroll {
@@ -349,3 +332,22 @@ button:focus-visible {
 .btn-copper:active { transform: translateY(1px); }
 .btn-line { border: 1px solid currentColor; color: inherit; }
 .btn-line:hover { background: color-mix(in oklch, currentColor 8%, transparent); }
+
+/* Retícula de plano: fondo de las bandas navy (portada y encabezados). */
+.blueprint {
+  background-color: var(--zaga-navy);
+  background-image:
+    linear-gradient(color-mix(in oklch, white 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, white 5%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+}
+
+/* Títulos de sección heredados (Marcas): misma voz condensada que .display. */
+.display-title {
+  font-variation-settings: 'wdth' 68;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.98;
+}

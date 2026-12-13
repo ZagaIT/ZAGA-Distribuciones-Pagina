@@ -1,18 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { SITE } from '../config/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const basePath = lang === 'en' ? '/en' : '';
+const links = [
+  ['/servicios/', t('nav.services')],
+  ['/marcas/', t('nav.brands')],
+  ['/nosotros/', t('nav.about')],
+  ['/contacto/', t('nav.contact')],
+];
 ---
 
 <Layout lang={lang} title={t('seo.404.title')} noindex={true}>
-  <section class="flex-grow flex flex-col items-center justify-center text-center px-6 py-32 min-h-[70vh]">
-    <p class="text-8xl font-bold text-zaga-cyan mb-6">404</p>
-    <h1 class="text-4xl font-bold text-zaga-navy mb-4">{t('notfound.title')}</h1>
-    <p class="text-xl text-zaga-ink-muted mb-10 max-w-xl">{t('notfound.desc')}</p>
-    <a href="/" class="px-9 py-4 rounded-ui font-bold text-lg bg-zaga-blue text-white hover:bg-zaga-cyan hover:text-zaga-navy transition-colors duration-300">
-      {t('notfound.btn')}
-    </a>
+  <section class="blueprint text-white flex-grow">
+    <div class="mx-auto max-w-7xl px-5 py-20 lg:py-28 flex flex-col gap-7">
+      <p class="dato text-zaga-cyan text-lg">404</p>
+      <h1 class="display text-[clamp(3rem,9vw,7rem)]">{t('notfound.title')}</h1>
+      <p class="text-xl text-white/80 max-w-[34em]">{t('notfound.desc')}</p>
+      <div class="flex flex-wrap gap-3">
+        <a href={`${basePath}/`} class="btn-copper">{t('notfound.btn')}</a>
+        <a href={`tel:${SITE.phones.primaryPlain}`} class="btn-line text-white dato">833 107 3278</a>
+      </div>
+      <nav aria-label={t('notfound.or')} class="flex flex-wrap items-baseline gap-x-6 gap-y-2 pt-4 border-t border-white/15">
+        <span class="text-white/70">{t('notfound.or')}</span>
+        {links.map(([href, label]) => (
+          <a href={`${basePath}${href}`} class="font-semibold text-white hover:text-zaga-cyan py-2">{label}</a>
+        ))}
+      </nav>
+    </div>
   </section>
 </Layout>
