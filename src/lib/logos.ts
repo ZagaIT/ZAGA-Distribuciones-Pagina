@@ -3,7 +3,7 @@ import type { ImageMetadata } from 'astro';
 // Logos del catálogo, buscados por nombre de archivo normalizado.
 const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/marcas/*.{png,jpg,jpeg,svg,webp}', { eager: true });
 
-export const norm = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const norm = (name: string) => name.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const porArchivo = new Map(
   Object.entries(logos).map(([path, mod]) => [norm(path.split('/').pop()!.replace(/\.[^.]+$/, '')), mod.default])

@@ -234,7 +234,7 @@ export const marcas: Marca[] = [
 
   // ── Iluminación ─────────────────────────────────────────────────────────
   {
-    name: 'PHILCO-SLP-BRILLA-MAX',
+    name: 'PHILCO Iluminación',
     categoria: 'iluminacion',
     desc: 'Iluminación LED residencial, comercial e industrial. Distribución oficial de ZAGA Distribuciones.',
     tags: ['LED', 'Luminarias', 'Distribución oficial'],
