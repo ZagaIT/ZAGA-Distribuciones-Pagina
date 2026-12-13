@@ -216,7 +216,7 @@ El sitio trae una configuración de SEO técnico completa, gestionada desde
 - Datos estructurados schema.org: `Organization` + `LocalBusiness` y `WebSite`,
   con dirección, teléfonos y coordenadas geográficas
 - Sitemap con anotaciones de idioma (`sitemap-index.xml`)
-- `robots.txt` con permisos explícitos para crawlers de IA (GPTBot, ClaudeBot,
+- `robots.txt` con permisos explícitos para crawlers de IA (GPTBot, Google-Extended,
   PerplexityBot y otros), de cara a aparecer en respuestas de motores generativos
 
 > [!IMPORTANT]
