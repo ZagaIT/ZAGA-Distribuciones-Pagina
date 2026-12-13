@@ -1,14 +1,15 @@
 ---
-const phone = '528331073278';
-const message = 'Hola, me gustaría más información.';
-const href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { SITE } from '../config/site';
+const t = useTranslations(getLangFromUrl(Astro.url));
+const href = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}`;
 ---
 
 <a
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label="Contactar por WhatsApp"
+  aria-label={t('nav.cta')}
   class="whatsapp-float"
 >
   <svg viewBox="0 0 32 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
@@ -31,7 +32,14 @@ const href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+
+  /* En la portada se aparta mientras la requisición está a la vista: ahí ya hay un botón de envío. */
+  .whatsapp-float.is-tucked {
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
   }
 
   .whatsapp-float:hover {

@@ -40,4 +40,9 @@ if (form) {
   });
 
   update();
+
+  const float = document.querySelector('.whatsapp-float');
+  if (float && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => float.classList.toggle('is-tucked', e.isIntersecting), { threshold: 0.15 }).observe(form);
+  }
 }
