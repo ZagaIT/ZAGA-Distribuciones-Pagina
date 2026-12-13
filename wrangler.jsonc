@@ -1,0 +1,7 @@
+// Solo lo que el adaptador de Astro no pone por defecto: sin esto, Cloudflare
+// responde las rutas inexistentes con un 404 vacío en vez de servir 404.html.
+{
+  "assets": {
+    "not_found_handling": "404-page"
+  }
+}
