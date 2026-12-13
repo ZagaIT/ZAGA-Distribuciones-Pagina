@@ -16,8 +16,8 @@
  * son logotipos sino fotos de producto o banners promocionales, y en la
  * tarjeta se ven recortados y sin fuerza. Hace falta el logo oficial en PNG
  * con fondo transparente (idealmente apaisado, ~1200px de ancho):
- *   Condumex.jpg · argos.jpg · viakon.jpg · Indiana Wire & Cable.jpg
- *   General Cable.png · condulac.jpg · KOBREX.jpg
+ *   argos.jpg · Indiana Wire & Cable.jpg
+ * (Condumex, Viakon, General Cable, Condulac y Kobrex ya tienen el oficial.)
  */
 
 /** Categorías del catálogo. El `id` se usa en los filtros y en la URL (#id). */
@@ -51,7 +51,7 @@ export const marcas: Marca[] = [
   {
     name: 'CONDUMEX',
     categoria: 'conductores',
-    desc: 'Fabricante mexicano líder en cables y conductores de cobre para baja y media tensión, uso residencial, comercial e industrial.',
+    desc: 'Fabricante mexicano de cables y conductores de cobre para baja y media tensión, uso residencial, comercial e industrial.',
     tags: ['Cables', 'Cobre', 'Media tensión'],
     url: 'https://www.condumex.com.mx/',
   },
@@ -102,7 +102,7 @@ export const marcas: Marca[] = [
   {
     name: 'Crouse-Hinds by EATON',
     categoria: 'tuberia',
-    desc: 'Referente mundial en conexiones, cajas y accesorios conduit para áreas peligrosas clasificadas y ambientes severos.',
+    desc: 'Conexiones, cajas y accesorios conduit para áreas peligrosas clasificadas y ambientes severos.',
     tags: ['Áreas clasificadas', 'Conduit', 'Fittings'],
     url: 'https://www.eaton.com/mx/es-mx/products/electrical-circuit-protection/crouse-hinds-series.html',
   },
@@ -129,9 +129,9 @@ export const marcas: Marca[] = [
   },
   {
     name: 'CONDUCCASA',
-    categoria: 'tuberia',
-    desc: 'Fabricante mexicano de tubería conduit metálica y accesorios de canalización para instalaciones eléctricas.',
-    tags: ['Conduit', 'Canalización'],
+    categoria: 'conductores',
+    desc: 'Conductores CCA (aluminio revestido de cobre) para instalaciones eléctricas residenciales.',
+    tags: ['CCA', 'Residencial'],
     url: 'https://conduccasa.com/',
   },
   {
@@ -172,7 +172,7 @@ export const marcas: Marca[] = [
   {
     name: 'SIEMENS',
     categoria: 'control',
-    desc: 'Líder global en automatización, control industrial, tableros de distribución y equipo de media tensión.',
+    desc: 'Automatización, control industrial, tableros de distribución y equipo de media tensión.',
     tags: ['Automatización', 'Tableros', 'Control'],
     url: 'https://www.siemens.com/mx/es.html',
   },
@@ -249,7 +249,7 @@ export const marcas: Marca[] = [
   {
     name: 'PHILIPS Lighting',
     categoria: 'iluminacion',
-    desc: 'Referente mundial en iluminación LED y sistemas de alumbrado profesional y conectado.',
+    desc: 'Iluminación LED y sistemas de alumbrado profesional y conectado.',
     tags: ['LED', 'Alumbrado', 'Profesional'],
     url: 'https://www.lighting.philips.com.mx/',
   },
@@ -304,7 +304,7 @@ export const marcas: Marca[] = [
   {
     name: 'TRUPER',
     categoria: 'ferreteria',
-    desc: 'La marca mexicana de herramienta más reconocida: herramienta manual, eléctrica, jardinería y ferretería general.',
+    desc: 'Herramienta manual, eléctrica, jardinería y ferretería general.',
     tags: ['Herramienta', 'Ferretería', 'Eléctrica'],
     url: 'https://www.truper.com/',
   },
@@ -318,7 +318,7 @@ export const marcas: Marca[] = [
   {
     name: 'PRETUL',
     categoria: 'ferreteria',
-    desc: 'Herramienta y ferretería de uso general del grupo Truper, con excelente relación calidad-precio.',
+    desc: 'Herramienta y ferretería de uso general del grupo Truper, en línea económica.',
     tags: ['Herramienta', 'Ferretería'],
     url: 'https://www.truper.com/pretul/',
   },
@@ -430,7 +430,7 @@ export const marcas: Marca[] = [
   {
     name: 'Comex',
     categoria: 'construccion',
-    desc: 'La marca de pinturas más reconocida de México: arquitectónicas, impermeabilizantes y texturizados.',
+    desc: 'Pinturas arquitectónicas, impermeabilizantes y texturizados.',
     tags: ['Pinturas', 'Impermeabilizante', 'Texturizados'],
     url: 'https://www.comex.com.mx/',
   },

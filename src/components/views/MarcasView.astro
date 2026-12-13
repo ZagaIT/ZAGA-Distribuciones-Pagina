@@ -25,8 +25,6 @@ const getBrandLogo = (brandName: string): ImageMetadata | null => {
   return null;
 };
 
-const roboCobreImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/robo-cobre.{jpg,jpeg,png,webp}', { eager: true });
-const roboCobreImage = (Object.values(roboCobreImages)[0] as { default: ImageMetadata } | undefined)?.default ?? null;
 
 // Catálogo de categorías de Soldexel
 const soldexelCategorias = [
@@ -104,7 +102,7 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
         <p class="text-lg text-zaga-ink-muted leading-relaxed mb-7">
           {t('brands.intro.p2')}
         </p>
-        <p class="text-sm font-bold text-zaga-blue uppercase tracking-[0.14em]">
+        <p class="text-lg font-semibold text-zaga-blue">
           {t('brands.intro.p3')}
         </p>
       </div>
@@ -216,7 +214,7 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
       <div class="max-w-7xl mx-auto">
 
         <div class="mb-12 animate-on-scroll">
-          <span class="inline-block bg-zaga-navy/10 text-zaga-navy text-[11px] font-semibold px-4 py-2 rounded-full mb-5 uppercase tracking-[0.14em] border border-zaga-navy/20">
+          <span class="dato block text-[0.8125rem] uppercase text-zaga-copper-deep mb-4">
             {t('brands.rep.badge')}
           </span>
           <h2 class="display-title text-4xl lg:text-6xl text-zaga-navy">{t('brands.rep.title')}</h2>
@@ -247,23 +245,8 @@ const spartanLogo    = getBrandLogo('logo_spartansmartbox');
               <p class="text-zaga-ink-muted leading-relaxed">{t('brands.cableantirobo.desc')}</p>
             </div>
 
-            <!-- Imagen + Info Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-9">
-
-              <!-- Imagen: Robo de Cobre -->
-              <div class="rounded-card overflow-hidden bg-zaga-navy aspect-video flex items-center justify-center">
-                {roboCobreImage ? (
-                  <Image src={roboCobreImage} width={960} alt={t('brands.copper.theft.label')} class="w-full h-full object-cover" />
-                ) : (
-                  <div class="text-center p-8">
-                    <div class="w-16 h-16 text-white/40 mx-auto mb-4">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
-                    </div>
-                    <p class="text-white/70 text-sm font-medium">{t('brands.copper.theft.label')}</p>
-                    <p class="text-white/40 text-xs mt-1">{t('brands.copper.theft.placeholder')}</p>
-                  </div>
-                )}
-              </div>
+            <!-- El problema del robo de cobre -->
+            <div class="max-w-3xl mb-9">
 
               <!-- Información CCS + Enlace -->
               <div class="flex flex-col justify-center gap-6">

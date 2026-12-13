@@ -2,8 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../PageHead.astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
-import { Image } from 'astro:assets';
-import almacenZaga from '../../assets/almacen.png';
+import { SITE } from '../../config/site';
+import { marcas, categorias } from '../../data/marcas';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -13,23 +13,34 @@ const pilares = [
   ['about.vision.title', 'about.vision.text'],
   ['about.values.title', 'about.values.text'],
 ] as const;
+const a = SITE.address;
+// La ficha sale de los datos del sitio: nada escrito a mano que se pueda desactualizar.
+const ficha = [
+  [t('about.sheet.counter'), `${a.streetAddress}, C.P. ${a.postalCode}, ${a.locality}, ${a.region}`],
+  [t('about.sheet.zone'), t('about.sheet.zone.value')],
+  [t('about.sheet.lines'), String(categorias.length)],
+  [t('about.sheet.brands'), String(marcas.length)],
+  [t('about.sheet.dist'), 'Soldexel · PHILCO · Dimas Lighting'],
+  [t('about.sheet.rep'), t('about.sheet.rep.value')],
+];
 const listItems = ['about.list.one', 'about.list.two', 'about.list.three'] as const;
 ---
 
 <Layout lang={lang} title={t('seo.about.title')} description={t('seo.about.desc')}>
-  <PageHead title={t('nav.about')} lead={t('about.experience.desc')} />
+  <PageHead title={t('nav.about')} lead={t('about.lead')} />
 
   <section class="mx-auto max-w-7xl px-5 py-16 lg:py-24 w-full grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 items-start">
-    <figure class="m-0">
-      <Image
-        src={almacenZaga}
-        alt={t('about.facility.caption')}
-        widths={[480, 800, 1200]}
-        sizes="(min-width: 1024px) 680px, 100vw"
-        class="w-full aspect-[4/3] object-cover rounded-card"
-      />
-      <figcaption class="dato text-[0.8125rem] uppercase text-zaga-ink-muted mt-3">{t('about.facility.caption')}</figcaption>
-    </figure>
+    <div class="ficha">
+      <h2 class="display text-[1.75rem] text-zaga-navy pb-4 border-b-2 border-zaga-navy">{t('about.sheet.title')}</h2>
+      <dl>
+        {ficha.map(([k, v]) => (
+          <div class="ficha-row">
+            <dt class="dato">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
 
     <div class="flex flex-col gap-6 min-w-0">
       <h2 class="display text-4xl lg:text-5xl text-zaga-navy">{t('about.experience.title')}</h2>
@@ -57,6 +68,23 @@ const listItems = ['about.list.one', 'about.list.two', 'about.list.three'] as co
 </Layout>
 
 <style>
+  .ficha {
+    background: white;
+    border: 1px solid var(--zaga-line);
+    border-radius: var(--radius-card);
+    padding: 1.75rem;
+  }
+  .ficha-row {
+    display: grid;
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    gap: 0.25rem 1.25rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--zaga-line);
+  }
+  .ficha-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ficha-row dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--zaga-ink-muted); padding-top: 0.2rem; }
+  .ficha-row dd { margin: 0; font-size: 1.0625rem; color: var(--zaga-navy); font-weight: 500; }
+  @media (max-width: 479px) { .ficha { padding: 1.25rem; } .ficha-row { grid-template-columns: minmax(0, 1fr); } }
   .pilar {
     display: grid;
     gap: 0.75rem 3rem;
