@@ -27,7 +27,7 @@ const a = SITE.address;
 
     <div class="flex flex-col gap-3">
       <h2 class="foot-head dato">{t('footer.contact')}</h2>
-      <ul class="flex flex-col gap-1.5 dato text-[0.95rem]">
+      <ul class="flex flex-col dato text-[0.95rem]">
         <li><a href={`tel:${SITE.phones.primaryPlain}`} class="foot-link">833 107 3278 · WhatsApp</a></li>
         <li><a href={`tel:${SITE.phones.secondaryPlain}`} class="foot-link">833 362 9238</a></li>
         <li><a href={`mailto:${SITE.emails.primary}`} class="foot-link break-all">{SITE.emails.primary}</a></li>
@@ -61,8 +61,9 @@ const a = SITE.address;
   .foot-link {
     color: color-mix(in oklch, white 88%, var(--zaga-cyan));
     text-decoration: none;
-    display: inline-block;
-    padding-block: 0.3rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     white-space: nowrap;
   }
   .foot-link:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }

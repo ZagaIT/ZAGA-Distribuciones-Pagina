@@ -85,9 +85,12 @@ const waHref = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}`
     text-decoration: none;
     white-space: nowrap;
     line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .big-num:hover { color: var(--zaga-blue); }
-  .mail { font-size: 1.125rem; color: var(--zaga-navy); overflow-wrap: anywhere; padding-block: 0.25rem; }
+  .mail { font-size: 1.125rem; color: var(--zaga-navy); overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 44px; }
   .mail:hover { color: var(--zaga-blue); }
   .map { min-height: 360px; }
   @media (min-width: 1024px) { .map { min-height: 100%; } }

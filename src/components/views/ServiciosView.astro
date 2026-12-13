@@ -45,7 +45,7 @@ const secciones = lineas.map((l, i) => {
   <PageHead title={t('services.title')} lead={t('services.lead')}>
     <nav aria-label={t('services.title')} class="flex flex-wrap gap-x-5 gap-y-1 pt-2">
       {secciones.map((s) => (
-        <a href={`#${s.id}`} class="dato text-[0.8125rem] uppercase text-white/80 hover:text-white py-2 whitespace-nowrap">
+        <a href={`#${s.id}`} class="dato text-[0.8125rem] uppercase text-white/80 hover:text-white inline-flex items-center min-h-11 whitespace-nowrap">
           <span class="text-zaga-cyan">{s.num}</span> {s.title}
         </a>
       ))}

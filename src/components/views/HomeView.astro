@@ -48,7 +48,7 @@ const lineas = categorias
 const oficiales = [
   {
     titleKey: 'brands.dist.title', badgeKey: 'brands.dist.badge',
-    marcas: [['Soldexel', 'soldexel'], ['PHILCO Iluminación', 'PHILCO-SLP-BRILLA-MAX'], ['Dimas Lighting', 'Dimas Lighting']],
+    marcas: [['Soldexel', 'soldexel'], ['PHILCO Iluminación', 'PHILCO Iluminación'], ['Dimas Lighting', 'Dimas Lighting']],
   },
   {
     titleKey: 'brands.rep.title', badgeKey: 'brands.rep.badge',
@@ -116,7 +116,7 @@ const waEmpty = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}
     <section class="border-b border-zaga-line bg-white py-9 overflow-hidden" aria-labelledby="marcas-tira">
       <div class="mx-auto max-w-7xl px-5 mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 id="marcas-tira" class="dato text-[0.8125rem] uppercase tracking-[0.08em] text-zaga-ink-muted">{t('home.brands.label')}</h2>
-        <a href={`${basePath}/marcas/`} class="font-semibold text-zaga-blue hover:text-zaga-navy whitespace-nowrap">{t('home.lines.all').replace('{n}', n)} →</a>
+        <a href={`${basePath}/marcas/`} class="font-semibold text-zaga-blue hover:text-zaga-navy whitespace-nowrap inline-flex items-center min-h-11">{t('home.lines.all').replace('{n}', n)} →</a>
       </div>
       <div class="logo-marquee">
         <div class="logo-marquee-track">
