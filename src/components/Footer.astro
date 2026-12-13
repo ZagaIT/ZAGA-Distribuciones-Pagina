@@ -1,18 +1,71 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { SITE } from '../config/site';
 
-// Utilizando i18n para los enlaces del footer
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const basePath = lang === 'en' ? '/en' : '';
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${SITE.geo.latitude},${SITE.geo.longitude}`;
+const a = SITE.address;
 ---
 
-<footer class="bg-zaga-navy text-white py-8 mt-auto">
-  <div class="container mx-auto px-4 text-center justify-center flex flex-col md:flex-row items-center md:justify-between">
-    <p class="text-sm text-white/70">&copy; {new Date().getFullYear()} ZAGA Distribuciones. {t('footer.rights')}</p>
-    <div class="flex space-x-6 mt-4 md:mt-0 text-sm">
-      <a href={`${basePath}/`} class="hover:text-zaga-cyan transition-colors">{t('nav.home')}</a>
-      <a href={`${basePath}/contacto/`} class="hover:text-zaga-cyan transition-colors">{t('nav.contact')}</a>
+<footer class="site-footer mt-auto">
+  <div class="mx-auto max-w-7xl px-5 pt-16 pb-10 grid gap-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="flex flex-col gap-4">
+      <span class="display text-white text-5xl">ZAGA</span>
+      <p class="text-white/75 max-w-sm leading-relaxed">{t('footer.about')}</p>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h2 class="foot-head dato">{t('footer.counter')}</h2>
+      <address class="not-italic text-white/90 leading-relaxed">
+        {a.streetAddress}<br />
+        C.P. {a.postalCode}, {a.locality}, {a.region}
+      </address>
+      <a href={mapsHref} target="_blank" rel="noopener" class="foot-link">{t('footer.directions')} →</a>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h2 class="foot-head dato">{t('footer.contact')}</h2>
+      <ul class="flex flex-col gap-1.5 dato text-[0.95rem]">
+        <li><a href={`tel:${SITE.phones.primaryPlain}`} class="foot-link">833 107 3278 · WhatsApp</a></li>
+        <li><a href={`tel:${SITE.phones.secondaryPlain}`} class="foot-link">833 362 9238</a></li>
+        <li><a href={`mailto:${SITE.emails.primary}`} class="foot-link break-all">{SITE.emails.primary}</a></li>
+        <li><a href={`mailto:${SITE.emails.secondary}`} class="foot-link break-all">{SITE.emails.secondary}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot-base">
+    <div class="mx-auto max-w-7xl px-5 py-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+      <p class="text-white/60">&copy; {new Date().getFullYear()} {SITE.name}. {t('footer.rights')}</p>
+      <nav aria-label={t('footer.site')} class="flex flex-wrap gap-x-5 gap-y-2 md:ml-auto">
+        <a href={`${basePath}/servicios/`} class="foot-link">{t('nav.services')}</a>
+        <a href={`${basePath}/marcas/`} class="foot-link">{t('nav.brands')}</a>
+        <a href={`${basePath}/nosotros/`} class="foot-link">{t('nav.about')}</a>
+        <a href={`${basePath}/contacto/`} class="foot-link">{t('nav.contact')}</a>
+      </nav>
     </div>
   </div>
 </footer>
+
+<style>
+  .site-footer { background: var(--zaga-navy); color: white; }
+  .foot-head {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--zaga-cyan);
+  }
+  .foot-link {
+    color: color-mix(in oklch, white 88%, var(--zaga-cyan));
+    text-decoration: none;
+    display: inline-block;
+    padding-block: 0.3rem;
+    white-space: nowrap;
+  }
+  .foot-link:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
+  .foot-link.break-all { white-space: normal; }
+  .foot-base { border-top: 1px solid color-mix(in oklch, white 12%, transparent); }
+</style>

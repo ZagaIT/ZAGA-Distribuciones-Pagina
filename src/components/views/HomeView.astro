@@ -3,283 +3,323 @@ import Layout from '../../layouts/Layout.astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import logoZaga from '../../assets/logoZaga.png';
-import { marcas } from '../../data/marcas';
+import { marcas, categorias } from '../../data/marcas';
+import { SITE } from '../../config/site';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const basePath = lang === 'en' ? '/en' : '';
+const n = String(marcas.length);
 
 /*
- * Franja de logos: prueba social real, no un contador inventado. Se toman
- * marcas del catálogo que efectivamente tienen archivo de logo, para que la
- * cinta nunca muestre un hueco.
+ * Franja de logos: prueba social real, no un contador inventado. Solo marcas
+ * del catálogo con archivo de logo. Se excluyen las que marcas.ts documenta
+ * como "logos por reemplazar" (son fotos de producto, no logotipos).
  */
 const logos = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/marcas/*.{png,jpg,jpeg,svg,webp}',
   { eager: true }
 );
-
-const normalizeBrandName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-
+const norm = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 const getBrandLogo = (brandName: string): ImageMetadata | null => {
-  const target = normalizeBrandName(brandName);
+  const target = norm(brandName);
   for (const path in logos) {
     const filename = path.split('/').pop()?.split('.')[0] || '';
-    if (normalizeBrandName(filename) === target) return logos[path].default;
+    if (norm(filename) === target) return logos[path].default;
   }
   return null;
 };
-
-/*
- * Marcas más reconocibles primero: son las que hacen el trabajo de
- * credibilidad. Se excluyen a propósito las que marcas.ts documenta como
- * "logos por reemplazar" (Condumex, Argos, Viakon, Indiana, General Cable,
- * Condulac, Kobrex): esos archivos son fotos de producto o banners, y en una
- * tira en escala de grises se leen como manchas negras.
- */
 const destacadas = [
   'SIEMENS', 'ABB', '3M', 'SQUARE D', 'PHILIPS Lighting', 'TRUPER',
   'ALLEN-BRADLEY', 'LEVITON', 'OMRON', 'TERNIUM', 'CROUSE-HINDS BY EATON',
   'THOMAS & BETTS.', 'BTICINO', 'APPLETON', 'KILLARK', 'VOLTECK',
 ];
-
-const porNombre = new Map(marcas.map((m) => [normalizeBrandName(m.name), m]));
-
+const porNombre = new Map(marcas.map((m) => [norm(m.name), m]));
 const tiraLogos = destacadas
   .map((nombre) => {
-    const marca = porNombre.get(normalizeBrandName(nombre));
+    const marca = porNombre.get(norm(nombre));
     const logo = getBrandLogo(nombre);
     return logo && marca ? { name: marca.name, logo } : null;
   })
   .filter((x): x is { name: string; logo: ImageMetadata } => x !== null);
+
+// Líneas: salen del catálogo, con sus marcas reales. "Varios" (una sola marca) no es una línea.
+const lineas = categorias
+  .filter((c) => c.id !== 'varios')
+  .map((c, i) => {
+    const deLinea = marcas.filter((m) => m.categoria === c.id);
+    return {
+      id: c.id,
+      num: String(i + 1).padStart(2, '0'),
+      title: t(c.titleKey as any),
+      muestra: deLinea.slice(0, 4).map((m) => m.name),
+      total: deLinea.length,
+    };
+  });
+
+const oficiales = [
+  {
+    titleKey: 'brands.dist.title', badgeKey: 'brands.dist.badge',
+    marcas: [['Soldexel', 'soldexel'], ['PHILCO Iluminación', 'PHILCO-SLP-BRILLA-MAX'], ['Dimas Lighting', 'Dimas Lighting']],
+  },
+  {
+    titleKey: 'brands.rep.title', badgeKey: 'brands.rep.badge',
+    marcas: [['Copperclad', 'copperclad'], ['Alumoclad', 'alumoclad'], ['Conduccasa', 'CONDUCCASA'], ['Spartan Smart Box', 'logo_spartansmartbox']],
+  },
+].map((g) => ({ ...g, marcas: g.marcas.map(([name, file]) => ({ name, logo: getBrandLogo(file) })) })) as {
+  titleKey: 'brands.dist.title' | 'brands.rep.title'; badgeKey: 'brands.dist.badge' | 'brands.rep.badge';
+  marcas: { name: string; logo: ImageMetadata | null }[];
+}[];
+
+const filas = [1, 2, 3, 4];
+const waEmpty = `${SITE.whatsapp}?text=${encodeURIComponent(t('req.msg.empty'))}`;
 ---
 
 <Layout lang={lang} title={t('seo.home.title')} description={t('seo.home.desc')}>
-  <div class="flex-grow flex flex-col">
 
-    <!--
-      Hero asimétrico. El centrado perfecto con el logo flotando encima es el
-      patrón más reconocible de "sitio generado": aquí el texto se ancla a la
-      izquierda y el logo ocupa su propia columna, de modo que la página tiene
-      un eje de lectura en vez de un espejo.
-    -->
-    <section class="relative overflow-hidden hero-gradient bg-[length:200%_200%] animate-gradient text-white">
-      <div class="absolute inset-0 z-0 opacity-[0.03]" style="background-image: radial-gradient(#ffffff 2px, transparent 2px); background-size: 30px 30px;"></div>
+  <!-- Hero: qué es ZAGA a la izquierda; a la derecha, la hoja con la que se le pide material. -->
+  <section class="hero text-white">
+    <div class="relative mx-auto max-w-7xl px-5 pt-14 pb-16 lg:pt-20 lg:pb-24 grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 items-start">
+      <div class="flex flex-col gap-7 min-w-0 lg:pt-6">
+        <p class="dato text-[0.8125rem] tracking-[0.06em] uppercase text-zaga-cyan">{t('home.hero.kicker')}</p>
+        <h1 class="display hero-title">{t('home.hero.title')}</h1>
+        <p class="text-lg lg:text-xl leading-relaxed text-white/80 max-w-[34em]">{t('home.hero.lead').replace('{n}', n)}</p>
+        <p class="rep-line text-white/80 max-w-[34em]">{t('home.hero.rep')}</p>
+      </div>
 
-      <div class="relative z-10 max-w-7xl mx-auto px-6 pt-20 pb-16 lg:pt-24 lg:pb-20">
-        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <form id="req" class="req" data-intro={t('req.msg.intro')} data-empty={t('req.msg.empty')} data-wa={SITE.whatsapp} aria-labelledby="req-title">
+        <div class="flex items-baseline justify-between gap-4 pb-4 border-b-2 border-zaga-navy">
+          <h2 id="req-title" class="display text-[1.75rem] text-zaga-navy">{t('req.title')}</h2>
+          <p class="dato text-sm text-zaga-ink-muted" aria-live="polite"><span id="req-count">0</span> {t('req.count')}</p>
+        </div>
+        <p class="text-sm text-zaga-ink-muted pt-3">{t('req.help')}</p>
 
-          <!-- Columna de texto: 7 de 12, alineada a la izquierda -->
-          <div class="lg:col-span-7 animate-on-scroll">
-            <span class="block text-zaga-cyan text-sm sm:text-base mb-5 font-semibold tracking-[0.2em] uppercase">
-              {t('hero.title')}
-            </span>
+        <div class="req-head dato" aria-hidden="true">
+          <span>#</span><span>{t('req.qty')}</span><span>{t('req.unit')}</span><span>{t('req.desc')}</span>
+        </div>
+        <ol id="req-rows" class="req-rows">
+          {filas.map((f) => (
+            <li class="req-row">
+              <span class="req-n dato">{String(f).padStart(2, '0')}</span>
+              <input name="qty" inputmode="decimal" autocomplete="off" aria-label={`${t('req.qty')}, ${t('req.row')} ${f}`} placeholder={f === 1 ? '500' : ''} />
+              <input name="unit" list="req-units" autocomplete="off" aria-label={`${t('req.unit')}, ${t('req.row')} ${f}`} placeholder={f === 1 ? 'm' : ''} />
+              <input name="desc" autocomplete="off" aria-label={`${t('req.desc')}, ${t('req.row')} ${f}`} placeholder={f === 1 ? t('req.ph.desc') : ''} />
+            </li>
+          ))}
+        </ol>
+        <datalist id="req-units">
+          <option value="m"></option><option value="pza"></option><option value="rollo"></option>
+          <option value="tramo"></option><option value="caja"></option><option value="kg"></option>
+        </datalist>
 
-            <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold mb-7 tracking-tight leading-[1.05]">
-              <span class="brand-word text-transparent bg-clip-text bg-gradient-to-br from-white via-blue-50 to-zaga-cyan">
-                {t('company.name')}
-              </span>
-            </h1>
+        <button id="req-add" type="button" class="req-add" hidden>+ {t('req.add')}</button>
 
-            <p class="text-lg lg:text-xl text-blue-50/90 mb-10 max-w-2xl leading-relaxed font-normal">
-              {t('company.description')}
-            </p>
+        <a id="req-send" href={waEmpty} target="_blank" rel="noopener" class="btn-copper w-full mt-5 text-[1.0625rem]">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.3A8.4 8.4 0 1 1 21 11.5z" /></svg>
+          {t('req.send')}
+        </a>
+        <p class="text-sm text-zaga-ink-muted mt-3">{t('req.note')} <a class="dato text-zaga-blue whitespace-nowrap" href={`tel:${SITE.phones.secondaryPlain}`}>833 362 9238</a>.</p>
+      </form>
+    </div>
+  </section>
 
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <a
-                href={`${basePath}/contacto/`}
-                class="cta-btn px-8 py-4 rounded-ui font-bold text-base bg-zaga-blue text-white hover:bg-zaga-cyan hover:text-zaga-navy transition-colors duration-300 text-center"
-              >
-                {t('company.cta.quote')}
-              </a>
-              <a
-                href={`${basePath}/servicios/`}
-                class="cta-btn px-8 py-4 rounded-ui font-bold text-base border border-white/30 text-white hover:bg-white hover:text-zaga-navy transition-colors duration-300 text-center"
-              >
-                {t('company.cta.services')}
-              </a>
+  <!-- Marcas: logos reales del catálogo. -->
+  {tiraLogos.length > 0 && (
+    <section class="border-b border-zaga-line bg-white py-9 overflow-hidden" aria-labelledby="marcas-tira">
+      <div class="mx-auto max-w-7xl px-5 mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 id="marcas-tira" class="dato text-[0.8125rem] uppercase tracking-[0.08em] text-zaga-ink-muted">{t('home.brands.label')}</h2>
+        <a href={`${basePath}/marcas/`} class="font-semibold text-zaga-blue hover:text-zaga-navy whitespace-nowrap">{t('home.lines.all').replace('{n}', n)} →</a>
+      </div>
+      <div class="logo-marquee">
+        <div class="logo-marquee-track">
+          {[0, 1].map((copia) => (
+            <div class="logo-marquee-group" aria-hidden={copia === 1 ? 'true' : undefined}>
+              {tiraLogos.map((m) => (
+                <div class="logo-marquee-item">
+                  <Image src={m.logo} alt={copia === 0 ? m.name : ''} class="logo-marquee-img" loading="lazy" />
+                </div>
+              ))}
             </div>
-          </div>
-
-          <!-- Columna del logo: 5 de 12, desplazada del centro -->
-          <div class="lg:col-span-5 flex justify-center lg:justify-end animate-on-scroll" style="transition-delay: 120ms;">
-            <div class="bg-white p-6 lg:p-8 rounded-card shadow-lift">
-              <Image
-                alt="ZAGA Distribuciones Logo"
-                class="w-32 h-32 lg:w-44 lg:h-44 object-contain"
-                src={logoZaga}
-              />
-            </div>
-          </div>
-
+          ))}
         </div>
       </div>
     </section>
+  )}
 
-    <!--
-      Franja de marcas: prueba social verificable. Son logos reales de marcas
-      que están en el catálogo del repo, no un "+47% de clientes satisfechos".
-    -->
-    {tiraLogos.length > 0 && (
-      <section class="bg-white border-b border-zaga-line py-10 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 mb-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-zaga-ink-faint">
-            {t('home.brands.label')}
-          </p>
-          <a
-            href={`${basePath}/marcas/`}
-            class="text-sm font-semibold text-zaga-blue hover:text-zaga-navy transition-colors"
-          >
-            {t('home.brands.link')} &rarr;
+  <!-- Líneas: una fila por línea de producto, con sus marcas. Filas, no tarjetas. -->
+  <section class="mx-auto max-w-7xl px-5 py-20 lg:py-28 w-full">
+    <h2 class="display text-5xl lg:text-7xl text-zaga-navy mb-10">{t('home.lines.title')}</h2>
+    <ul class="border-t-2 border-zaga-navy">
+      {lineas.map((l) => (
+        <li>
+          <a href={`${basePath}/marcas/#${l.id}`} class="linea group">
+            <span class="dato text-sm text-zaga-blue">{l.num}</span>
+            <span class="linea-title">{l.title}</span>
+            <span class="dato text-[0.8125rem] uppercase text-zaga-ink-muted linea-brands">{l.muestra.join(' · ')}</span>
+            <span class="dato text-sm text-zaga-ink-muted whitespace-nowrap">{l.total} {t('home.lines.brands')} <span class="linea-arrow" aria-hidden="true">→</span></span>
           </a>
-        </div>
+        </li>
+      ))}
+    </ul>
+  </section>
 
-        <!-- La cinta lleva la lista dos veces: al llegar a -50% reinicia sin costura -->
-        <div class="logo-marquee">
-          <div class="logo-marquee-track">
-            {[0, 1].map((copia) => (
-              <div class="logo-marquee-group" aria-hidden={copia === 1 ? 'true' : undefined}>
-                {tiraLogos.map((m) => (
-                  <div class="logo-marquee-item">
-                    <Image src={m.logo} alt={copia === 0 ? m.name : ''} class="logo-marquee-img" loading="lazy" />
-                  </div>
-                ))}
-              </div>
+  <!-- Oficiales: las marcas que ZAGA distribuye y representa, con sus logos reales. Orden y nombres los fijó el cliente. -->
+  <section class="bg-white border-y border-zaga-line">
+    <div class="mx-auto max-w-7xl px-5 py-20 lg:py-24">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-10">
+        <h2 class="display text-[2.1rem] sm:text-5xl lg:text-6xl text-zaga-navy max-w-[22ch]" style="overflow-wrap: normal">{t('home.official.title')}</h2>
+        <a href={`${basePath}/marcas/`} class="btn-line text-zaga-navy">{t('home.official.link')} →</a>
+      </div>
+      {oficiales.map((g) => (
+        <div class="oficial">
+          <div class="flex flex-col gap-2 min-w-0">
+            <h3 class="display text-2xl lg:text-3xl text-zaga-navy">{t(g.titleKey)}</h3>
+            <p class="dato text-[0.8125rem] uppercase text-zaga-copper-deep">{t(g.badgeKey)}</p>
+          </div>
+          <ul class="oficial-logos">
+            {g.marcas.map((m) => (
+              <li class="oficial-logo">
+                {m.logo
+                  ? <Image src={m.logo} alt={m.name} class="oficial-img" />
+                  : <span class="display text-2xl text-zaga-navy">{m.name}</span>}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </section>
-    )}
+      ))}
+    </div>
+  </section>
 
-    <!--
-      Propuesta de valor. Las tres tarjetas ya no son idénticas: la primera
-      ocupa el doble de ancho y manda, las otras dos se apilan a su lado. El
-      contenido es el mismo; lo que cambia es que hay jerarquía.
-    -->
-    <section class="section px-6 bg-zaga-surface">
-      <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-6">
-
-        <article class="card card-hover-lift md:col-span-2 p-9 lg:p-11 flex flex-col animate-on-scroll">
-          <div class="w-16 h-16 icon-chip rounded-card flex items-center justify-center mb-7">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          </div>
-          <h3 class="card-title text-3xl lg:text-4xl mb-4">{t('feature.quote.title')}</h3>
-          <p class="text-zaga-ink-muted text-lg leading-relaxed max-w-xl">{t('feature.quote.desc')}</p>
-        </article>
-
-        <div class="md:col-span-1 grid gap-6">
-          <article class="card card-hover-lift p-8 flex flex-col animate-on-scroll" style="transition-delay: 100ms;">
-            <div class="w-12 h-12 icon-chip rounded-ui flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <h3 class="card-title text-xl mb-3">{t('feature.delivery.title')}</h3>
-            <p class="text-zaga-ink-muted leading-relaxed">{t('feature.delivery.desc')}</p>
-          </article>
-
-          <article class="card card-hover-lift p-8 flex flex-col animate-on-scroll" style="transition-delay: 200ms;">
-            <div class="w-12 h-12 icon-chip rounded-ui flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-            </div>
-            <h3 class="card-title text-xl mb-3">{t('feature.brands.title')}</h3>
-            <p class="text-zaga-ink-muted leading-relaxed">{t('feature.brands.desc')}</p>
-          </article>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Conoce ZAGA — bloque a dos columnas, título a la izquierda -->
-    <section class="section px-6 bg-white">
-      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-16 items-start animate-on-scroll">
-        <div class="lg:col-span-5">
-          <h2 class="display-title rule-accent text-3xl lg:text-4xl font-bold text-zaga-navy">
-            {t('home.about.title')}
-          </h2>
-        </div>
-        <div class="lg:col-span-7">
-          <p class="text-lg lg:text-xl text-zaga-ink-muted leading-relaxed mb-8">
-            {t('home.about.desc')}
-          </p>
-          <a
-            href={`${basePath}/nosotros/`}
-            class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-ui font-bold bg-zaga-navy text-white hover:bg-zaga-blue transition-colors duration-300 group"
-          >
-            {t('home.about.btn')}
-            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </div>
 </Layout>
 
+<script src="/js/requisicion.js" defer></script>
+
 <style>
-  /* ── Cinta de logos de marcas ──────────────────────────────────────────
-     Desplazamiento continuo con la lista duplicada. Se difuminan los bordes
-     para que los logos entren y salgan en vez de cortarse en seco. */
+  .hero {
+    background-color: var(--zaga-navy);
+    /* Retícula de plano: el papel donde se dibujan las instalaciones. */
+    background-image:
+      linear-gradient(color-mix(in oklch, white 5%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklch, white 5%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+  }
+  .hero-title { font-size: clamp(3.25rem, 9vw, 7.5rem); }
+  .rep-line { border-top: 1px solid color-mix(in oklch, white 18%, transparent); padding-top: 1.25rem; }
+
+  /* La requisición: una hoja de papel con renglones, como la que manda un comprador de obra. */
+  .req {
+    background: var(--zaga-paper);
+    color: var(--zaga-navy);
+    border-radius: var(--radius-card);
+    padding: 1.75rem;
+    box-shadow: 0 2px 4px rgb(10 12 30 / 0.2), 0 24px 48px rgb(10 12 30 / 0.35);
+    min-width: 0;
+  }
+  .req-head, .req-row {
+    display: grid;
+    grid-template-columns: 2rem 4.5rem 4.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .req-head {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--zaga-ink-muted);
+    padding: 1rem 0 0.4rem;
+    border-bottom: 1px solid var(--zaga-line);
+  }
+  .req-rows { list-style: none; margin: 0; padding: 0; }
+  .req-row { border-bottom: 1px solid var(--zaga-line); }
+  .req-n { font-size: 0.8125rem; color: var(--zaga-blue); }
+  .req-row input {
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--zaga-navy);
+    background: transparent;
+    border: 0;
+    min-height: 44px;
+    padding: 0 0.25rem;
+    min-width: 0;
+    width: 100%;
+  }
+  .req-row input[name='qty'], .req-row input[name='unit'] { font-family: var(--font-mono); }
+  .req-row input::placeholder { color: var(--zaga-ink-faint); }
+  .req-row input:focus { outline: 2px solid var(--zaga-blue); outline-offset: -2px; border-radius: 4px; background: white; }
+  .req-add {
+    margin-top: 0.75rem;
+    font-weight: 600;
+    color: var(--zaga-blue);
+    min-height: 44px;
+    padding: 0 0.25rem;
+  }
+  .req-add:hover { color: var(--zaga-navy); }
+
+  @media (max-width: 479px) {
+    .req { padding: 1.25rem; }
+    .req-head { display: none; }
+    .req-row { grid-template-columns: 1.75rem 4rem minmax(0, 1fr); }
+    .req-row input[name='desc'] { grid-column: 2 / -1; border-top: 1px dashed var(--zaga-line); }
+  }
+
+  .linea {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    gap: 0.35rem 1.5rem;
+    align-items: baseline;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--zaga-line);
+    color: var(--zaga-navy);
+    text-decoration: none;
+  }
+  .linea-title {
+    font-variation-settings: 'wdth' 80;
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    letter-spacing: -0.01em;
+  }
+  .linea-brands { grid-column: 2 / 3; }
+  .linea > :last-child { grid-column: 3; grid-row: 1; }
+  .linea-arrow { display: inline-block; transition: transform 160ms cubic-bezier(0.2, 0, 0, 1); }
+  .linea:hover .linea-title { color: var(--zaga-blue); }
+  .linea:hover .linea-arrow { transform: translateX(4px); }
+  @media (min-width: 1024px) {
+    .linea { grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1.4fr) auto; }
+    .linea-brands { grid-column: 3; grid-row: 1; }
+    .linea > :last-child { grid-column: 4; }
+  }
+
+  .oficial {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--zaga-line);
+    align-items: center;
+  }
+  .oficial:last-child { border-bottom: 1px solid var(--zaga-line); }
+  .oficial-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .oficial-logo {
+    display: flex; align-items: center; justify-content: center;
+    width: 10.5rem; height: 5.5rem; padding: 0.9rem 1.1rem;
+    border: 1px solid var(--zaga-line); border-radius: var(--radius-ui);
+    background: white;
+  }
+  .oficial-logo :global(.oficial-img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  @media (min-width: 1024px) { .oficial { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+  @media (max-width: 479px) { .oficial-logo { width: calc(50% - 0.375rem); } }
+
+  /* Cinta de logos */
   .logo-marquee {
     position: relative;
     overflow: hidden;
     mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
   }
-
-  .logo-marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee 48s linear infinite;
-  }
-
-  .logo-marquee:hover .logo-marquee-track {
-    animation-play-state: paused;
-  }
-
-  .logo-marquee-group {
-    display: flex;
-    align-items: center;
-  }
-
-  .logo-marquee-item {
-    flex-shrink: 0;
-    width: 9.5rem;
-    height: 3.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 1.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .logo-marquee-item {
-      width: 12rem;
-      height: 4rem;
-      padding: 0 1.75rem;
-    }
-  }
-
-  /*
-   * Los logos van a todo color desde el inicio: son marcas reconocibles y su
-   * color es parte de la prueba social.
-   */
-  .logo-marquee-item :global(.logo-marquee-img) {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    transition: transform 0.3s ease;
-  }
-
-  .logo-marquee-item:hover :global(.logo-marquee-img) {
-    transform: scale(1.04);
-  }
-
-  /* Sin movimiento: la cinta se queda quieta y se recorta al ancho visible */
-  @media (prefers-reduced-motion: reduce) {
-    .logo-marquee-track {
-      animation: none;
-    }
-  }
+  .logo-marquee-track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
+  .logo-marquee:hover .logo-marquee-track { animation-play-state: paused; }
+  .logo-marquee-group { display: flex; align-items: center; }
+  .logo-marquee-item { flex-shrink: 0; width: 9.5rem; height: 3.5rem; display: flex; align-items: center; justify-content: center; padding: 0 1.25rem; }
+  @media (min-width: 768px) { .logo-marquee-item { width: 12rem; height: 4rem; padding: 0 1.75rem; } }
+  .logo-marquee-item :global(.logo-marquee-img) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) { .logo-marquee-track { animation: none; } }
 </style>
