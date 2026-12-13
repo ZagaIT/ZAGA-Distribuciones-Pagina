@@ -10,7 +10,7 @@ const porArchivo = new Map(
 );
 
 // Fotos de producto, no logotipos (ver PENDIENTE en data/marcas.ts): se muestran como nombre.
-const fotos = new Set(['condumex', 'argos', 'viakon', 'indianawirecable', 'generalcable', 'condulac', 'kobrex'].map(norm));
+const fotos = new Set(['argos', 'indianawirecable'].map(norm));
 
 export const getBrandLogo = (name: string): ImageMetadata | null =>
   fotos.has(norm(name)) ? null : porArchivo.get(norm(name)) ?? null;
