@@ -19,6 +19,9 @@
   --color-zaga-ink-faint: var(--zaga-ink-faint);
   --color-zaga-line: var(--zaga-line);
   --color-zaga-surface: var(--zaga-surface);
+  --color-zaga-paper: var(--zaga-paper);
+  --color-zaga-copper: var(--zaga-copper);
+  --color-zaga-copper-deep: var(--zaga-copper-deep);
 
   /* ── Radios: EXACTAMENTE DOS ──────────────────────────────────────────
      rounded-ui   (10px) → botones, chips, campos, elementos chicos
@@ -28,7 +31,8 @@
   --radius-card: 14px;
 
   /* ── Tipografía ──────────────────────────────────────────────────────── */
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-archivo), 'Arial', sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
 
   /* ── Sombras: DOS NIVELES ─────────────────────────────────────────────
      shadow-raise → el elemento descansa sobre la superficie (reposo)
@@ -52,16 +56,11 @@
 }
 
 /* ==========================================================================
-   PRESETS DE PALETA
-   Cada preset redefine las variables base. Como Tailwind v4 compila
-   bg-zaga-navy / text-zaga-blue / etc. a var(--color-zaga-*), cambiar el
-   atributo data-preset en <html> re-tematiza todo el sitio sin tocar el
-   contenido de las páginas.
+   PALETA DE MARCA
+   Navy, azul y cian salen del logo de ZAGA. Tailwind v4 compila
+   bg-zaga-navy / text-zaga-blue / etc. a var(--color-zaga-*).
    ========================================================================== */
-
-/* --- 1. Original (corporativo) --- */
-:root,
-[data-preset="original"] {
+:root {
   --zaga-navy: #1E224F;
   --zaga-blue: #0070B8;
   --zaga-cyan: #8BD1ED;
@@ -82,72 +81,16 @@
   --zaga-ink-faint: color-mix(in srgb, var(--zaga-navy) 42%, #9ca3af);
   --zaga-line: color-mix(in srgb, var(--zaga-navy) 12%, white);
   --zaga-surface: color-mix(in srgb, var(--zaga-navy) 4%, white);
+
+  /* Papel hueso: el blanco puro se ve sintético. Lleva un punto cálido que
+     conversa con el cobre. */
+  --zaga-paper: oklch(97.5% 0.008 75);
+  /* Cobre: el color del producto que vende ZAGA. Acento único y escaso
+     (acción principal y datos clave). El profundo es el que pasa AA con
+     texto blanco encima y como texto sobre papel. */
+  --zaga-copper: oklch(64% 0.13 52);
+  --zaga-copper-deep: oklch(50% 0.12 48);
 }
-
-/* --- 2. Neón Fiusha (solicitado por el cliente) --- */
-[data-preset="neon"] {
-  --zaga-navy: #12071F;
-  --zaga-blue: #B01A97;
-  --zaga-cyan: #FF2FD0;
-
-  --zaga-hero-mid: #2A0B3D;
-  --zaga-hero-end: #6A0F5C;
-
-  /* Título "doble": relleno fiusha + contorno oscuro + halo neón */
-  --zaga-card-title: #D6009E;
-  --zaga-card-stroke: #12071F;
-  --zaga-card-glow:
-    0 0 6px rgba(255, 47, 208, 0.55),
-    0 0 18px rgba(255, 47, 208, 0.35);
-  --zaga-card-title-weight: 800;
-  --zaga-card-title-spacing: 0.01em;
-
-  /* En fiusha el gris neutro se ve sucio: la tinta toma un punto de morado */
-  --zaga-ink-muted: color-mix(in srgb, var(--zaga-navy) 55%, #6b7280);
-  --zaga-ink-faint: color-mix(in srgb, var(--zaga-navy) 34%, #9ca3af);
-  --zaga-line: color-mix(in srgb, var(--zaga-blue) 14%, white);
-  --zaga-surface: color-mix(in srgb, var(--zaga-blue) 4%, white);
-}
-
-
-
-/* ==========================================================================
-   PRESET TIPOGRÁFICO
-   Reutiliza la paleta de arriba, pero además cambia la fuente display y el
-   tratamiento de los títulos ("wordart").
-   ========================================================================== */
-
-/* --- 3. Voltaje — fiusha + condensada industrial con relieve --- */
-[data-preset="voltaje"] {
-  --zaga-navy: #12071F;
-  --zaga-blue: #B01A97;
-  --zaga-cyan: #FF2FD0;
-
-  --zaga-hero-mid: #2A0B3D;
-  --zaga-hero-end: #6A0F5C;
-
-  --zaga-card-title: #D6009E;
-  --zaga-card-stroke: transparent;
-  --zaga-card-glow: none;
-  --zaga-card-title-weight: 400;
-  --zaga-card-title-spacing: 0.02em;
-
-  --zaga-ink-muted: color-mix(in srgb, var(--zaga-navy) 55%, #6b7280);
-  --zaga-ink-faint: color-mix(in srgb, var(--zaga-navy) 34%, #9ca3af);
-  --zaga-line: color-mix(in srgb, var(--zaga-blue) 14%, white);
-  --zaga-surface: color-mix(in srgb, var(--zaga-blue) 4%, white);
-
-  /* Wordart: mayúsculas con sombra dura escalonada (efecto relieve) */
-  --zaga-display-font: var(--font-display-industrial);
-  --zaga-title-transform: uppercase;
-  --zaga-title-shadow:
-    2px 2px 0 #12071F,
-    4px 4px 0 rgba(255, 47, 208, 0.35);
-  --zaga-title-skew: -2deg;
-}
-
-
-
 
 html {
   scroll-behavior: smooth;
@@ -161,24 +104,33 @@ body {
 }
 
 body {
-  @apply min-h-screen flex flex-col font-sans text-zaga-navy bg-white;
-  /* Inter Tight es estrecha: un pelo más de tracking la vuelve legible en
-     cuerpo de texto sin perder el aire compacto que le da carácter. */
-  letter-spacing: 0.005em;
+  @apply min-h-screen flex flex-col font-sans text-zaga-navy bg-zaga-paper;
+  font-variation-settings: 'wdth' 100;
 }
 
-/* Inter Tight tiene mucho carácter en display: se aprovecha apretando el
-   tracking en los títulos grandes en vez de dejarlos en el default. */
 h1, h2, h3, h4, h5, h6 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
-/* Transición suave al cambiar de preset */
-body * {
-  transition-property: background-color, border-color, color, fill, stroke;
-  transition-duration: 300ms;
-  transition-timing-function: ease;
+/* Voz de titulares: Archivo condensada y negra, en mayúsculas, como la
+   etiqueta de un carrete de cable. Solo en titulares grandes. */
+.display {
+  font-family: var(--font-archivo), 'Arial Narrow', sans-serif;
+  font-variation-settings: 'wdth' 68;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
 }
+
+/* Datos (calibres, metros, teléfonos): mono, cifras tabulares. */
+.dato {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
 
 /* --------------------------------------------------------------------------
    RITMO DE SECCIÓN
@@ -278,9 +230,7 @@ button:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
-   Títulos de tarjetas (Inicio + Servicios)
-   En presets normales se ve idéntico al original. En "neon" aplica el efecto
-   de letra doble con contorno.
+   Títulos de tarjetas (Servicios)
    -------------------------------------------------------------------------- */
 .card-title {
   color: var(--zaga-card-title);
@@ -296,69 +246,6 @@ button:focus-visible {
   color: var(--zaga-blue);
 }
 
-/* En neón el hover intensifica el halo en vez de apagar el color */
-[data-preset="neon"] .group:hover .card-title {
-  color: #FF2FD0;
-  text-shadow:
-    0 0 8px rgba(255, 47, 208, 0.75),
-    0 0 24px rgba(255, 47, 208, 0.45);
-}
-
-/* --------------------------------------------------------------------------
-   Wordart del preset tipográfico.
-   Sólo se activa cuando el preset define --zaga-display-font, así Original
-   y Neón Fiusha conservan su aspecto sin tocar nada.
-   -------------------------------------------------------------------------- */
-[data-preset="voltaje"] {
-  --zaga-display-on: 1;
-}
-
-[data-preset="voltaje"] .card-title,
-[data-preset="voltaje"] .display-title {
-  font-family: var(--zaga-display-font), Impact, "Arial Black", sans-serif;
-  text-transform: var(--zaga-title-transform);
-  text-shadow: var(--zaga-title-shadow);
-  transform: skewX(var(--zaga-title-skew));
-  line-height: 1.12;
-  /* Las display traen su propio peso; el font-weight de Tailwind las
-     falsearía en negrita sobre una fuente que ya es negra. */
-  font-weight: 400;
-}
-
-/* Las display tienen altura-x menor: se compensa para que el título
-   siga dominando sobre el párrafo. */
-[data-preset="voltaje"] .card-title {
-  font-size: 1.35rem;
-  display: block;
-}
-
-@media (min-width: 768px) {
-  [data-preset="voltaje"] .card-title {
-    font-size: 1.6rem;
-  }
-}
-
-/* El skew necesita un bloque propio para no arrastrar el texto adyacente */
-[data-preset="voltaje"] .card-title {
-  transform-origin: left center;
-  /* deja aire para la sombra escalonada y el descendente inclinado */
-  padding-bottom: 0.12em;
-}
-
-/* Nombre de la marca en la navbar y el hero */
-[data-preset="voltaje"] .brand-word {
-  font-family: var(--zaga-display-font), Impact, "Arial Black", sans-serif;
-  letter-spacing: 0.08em;
-  font-weight: 400;
-}
-
-/* Botones con más carácter en los presets tipográficos */
-[data-preset="voltaje"] .cta-btn {
-  font-family: var(--zaga-display-font), Impact, "Arial Black", sans-serif;
-  text-transform: var(--zaga-title-transform);
-  letter-spacing: 0.04em;
-  font-weight: 400;
-}
 
 /* --------------------------------------------------------------------------
    Contenedores de iconos: se tiñen con la paleta activa en vez de quedarse
@@ -369,10 +256,6 @@ button:focus-visible {
   color: var(--zaga-blue);
 }
 
-[data-preset="neon"] .icon-chip {
-  background-color: color-mix(in srgb, var(--zaga-cyan) 14%, white);
-  color: var(--zaga-blue);
-}
 
 /* Degradado del Hero controlado por preset */
 .hero-gradient {
@@ -404,9 +287,8 @@ button:focus-visible {
 
 /* Animaciones de Scroll (Vanilla JS) */
 .animate-on-scroll {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  /* Visible por defecto: el contenido nunca depende de JS para verse. */
+  opacity: 1;
 }
 
 .animate-on-scroll.is-visible {
@@ -432,7 +314,6 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body *,
   .animate-gradient {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
@@ -443,3 +324,28 @@ button:focus-visible {
     transform: none !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   BOTONES
+   Uno solo de acción (cobre) y uno de línea. El cobre se usa poco: es la
+   acción que importa (cotizar).
+   -------------------------------------------------------------------------- */
+.btn-copper,
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--radius-ui);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.btn-copper { background: var(--zaga-copper-deep); color: oklch(98% 0.01 75); }
+.btn-copper:hover { background: color-mix(in oklch, var(--zaga-copper-deep) 85%, black); }
+.btn-copper:active { transform: translateY(1px); }
+.btn-line { border: 1px solid currentColor; color: inherit; }
+.btn-line:hover { background: color-mix(in oklch, currentColor 8%, transparent); }

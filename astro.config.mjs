@@ -24,36 +24,36 @@ export default defineConfig({
       },
     }),
   ],
-  // Fuente display del preset "Voltaje".
-  // Astro la descarga y auto-hospeda en el build: no hay peticiones a
-  // Google Fonts en producción.
+  // Archivo: grotesca de origen industrial con eje de ancho. La versión
+  // condensada (wdth 62-75) es la voz de los titulares, como una etiqueta de
+  // carrete; la normal es el cuerpo. IBM Plex Mono lleva los datos (calibres,
+  // metros, teléfonos). Astro las descarga y autoaloja en el build.
   fonts: [
     {
-      // Fuente del sitio: display (700) y cuerpo (400/500).
-      // Antes el sitio corría en la font-sans de Tailwind, es decir la fuente
-      // del sistema: sin identidad y distinta en cada equipo.
       provider: fontProviders.google(),
-      name: 'Inter Tight',
-      cssVariable: '--font-inter-tight',
-      weights: [400, 500, 700],
+      name: 'Archivo',
+      cssVariable: '--font-archivo',
+      weights: ['400 800'],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Inter', 'system-ui', 'sans-serif'],
+      fallbacks: ['Arial Narrow', 'Arial', 'sans-serif'],
+      options: { experimental: { variableAxis: { wdth: [['62', '100']] } } },
     },
     {
-      // Preset "Voltaje": condensada industrial
       provider: fontProviders.google(),
-      name: 'Archivo Black',
-      cssVariable: '--font-display-industrial',
-      weights: [400],
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-plex-mono',
+      weights: [400, 500],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Impact', 'Arial Black', 'sans-serif'],
+      fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
     },
   ],
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    // Ningún script en línea: así la CSP puede ser script-src 'self'.
+    build: { assetsInlineLimit: 0 },
   },
   adapter: cloudflare({
     // ESTA ES LA CLAVE: Obliga a Astro a usar Sharp (local) y apaga el servicio de pago de Cloudflare
